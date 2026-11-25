@@ -1,19 +1,12 @@
 import { micromark } from "micromark";
-import { gfm, gfmHtml } from "micromark-extension-gfm";
+import { gfm as gfmSyntax, gfmHtml } from "micromark-extension-gfm";
 
-export interface RenderOptions {
-	gfm?: boolean;
-	allowDangerousHtml?: boolean;
-	allowDangerousProtocol?: boolean;
-}
-
-export function render(markdown: string | null | undefined, options?: RenderOptions | null): string {
-	const { gfm: useGfm = true, allowDangerousHtml = false, allowDangerousProtocol = false } = options ?? {};
-
-	return micromark(markdown ?? "", {
+// .NET passes flat values, since trimming could strip the properties of an options object
+export function render(markdown: string, gfm = true, allowDangerousHtml = false, allowDangerousProtocol = false): string {
+	return micromark(markdown, {
 		allowDangerousHtml,
 		allowDangerousProtocol,
-		extensions: useGfm ? [gfm()] : [],
-		htmlExtensions: useGfm ? [gfmHtml()] : [],
+		extensions: gfm ? [gfmSyntax()] : [],
+		htmlExtensions: gfm ? [gfmHtml()] : [],
 	});
 }

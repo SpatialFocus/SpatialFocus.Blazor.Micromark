@@ -12,11 +12,11 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 	public async Task TheBundleFromTheNupkgRendersInThePublishedApp()
 	{
 		await Page.GotoAsync(sample.BaseUrl);
-		await Expect(Page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Level = 1, })).ToBeVisibleAsync();
+		await Expect(Page.GetByTestId("title")).ToBeVisibleAsync();
 
 		string html = await Page.EvaluateAsync<string>(
 			"async path => (await import(new URL(path, document.baseURI).href)).render('# Hello *world*\\n\\n~~gone~~')",
-			PackageSmokeTests.BundlePath);
+			BundlePath);
 
 		Assert.Equal("<h1>Hello <em>world</em></h1>\n<p><del>gone</del></p>", html);
 	}
@@ -24,7 +24,7 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 	[Fact]
 	public async Task TheBundleIsServedAsJavaScript()
 	{
-		IAPIResponse response = await Page.APIRequest.GetAsync(new Uri(new Uri(sample.BaseUrl), PackageSmokeTests.BundlePath).ToString());
+		IAPIResponse response = await Page.APIRequest.GetAsync(new Uri(new Uri(sample.BaseUrl), BundlePath).ToString());
 
 		Assert.Equal(200, response.Status);
 		Assert.StartsWith("text/javascript", response.Headers["content-type"], StringComparison.Ordinal);
