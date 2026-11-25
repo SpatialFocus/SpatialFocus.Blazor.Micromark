@@ -9,6 +9,8 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 {
 	private const string BundlePath = "_content/SpatialFocus.Blazor.Micromark/micromark.js";
 
+	private const string NoticesPath = "_content/SpatialFocus.Blazor.Micromark/THIRD-PARTY-NOTICES.txt";
+
 	[Fact]
 	public async Task TheBundleFromTheNupkgRendersInThePublishedApp()
 	{
@@ -29,5 +31,19 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 
 		Assert.Equal(200, response.Status);
 		Assert.StartsWith("text/javascript", response.Headers["content-type"], StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task TheNoticesAreServedBesideTheBundle()
+	{
+		IAPIResponse response = await Page.APIRequest.GetAsync(new Uri(new Uri(sample.BaseUrl), NoticesPath).ToString());
+
+		Assert.Equal(200, response.Status);
+
+		string notices = await response.TextAsync();
+
+		Assert.Matches(@"(?m)^## micromark - \d+\.\d+\.\d+ \(MIT\)$", notices);
+		Assert.Matches(@"(?m)^## micromark-extension-gfm - \d+\.\d+\.\d+ \(MIT\)$", notices);
+		Assert.Contains("Permission is hereby granted", notices, StringComparison.Ordinal);
 	}
 }

@@ -12,6 +12,9 @@ export default defineConfig({
 		outDir,
 		emptyOutDir: true,
 
+		// Beside the bundle and a static web asset like it, so the nupkg and a consumer's app carry the licenses
+		license: { fileName: "THIRD-PARTY-NOTICES.txt" },
+
 		rolldownOptions: {
 			// Keeps render exported, which an app build drops by default
 			preserveEntrySignatures: "exports-only",
