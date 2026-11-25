@@ -15,6 +15,8 @@
 		<Description>A Blazor component that renders markdown in the browser with micromark.</Description>
 		<PackageTags>blazor;markdown;micromark;gfm</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark</PackageProjectUrl>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<EnablePackageValidation>true</EnablePackageValidation>
 		<DebugType>embedded</DebugType>
 		<EmbedAllSources>true</EmbedAllSources>
@@ -31,6 +33,7 @@
 
 	<ItemGroup>
 		<AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
 	</ItemGroup>
 
 	<ItemGroup>
