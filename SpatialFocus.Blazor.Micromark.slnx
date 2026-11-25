@@ -11,5 +11,9 @@
 		<File Path="nuget.config" />
 		<File Path="SpatialFocus.Blazor.Micromark.sln.DotSettings" />
 		<File Path="stylecop.json" />
+		<File Path="Vite.targets" />
+	</Folder>
+	<Folder Name="/src/">
+		<Project Path="src/SpatialFocus.Blazor.Micromark/SpatialFocus.Blazor.Micromark.csproj" />
 	</Folder>
 </Solution>

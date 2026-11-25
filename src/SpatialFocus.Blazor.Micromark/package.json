@@ -1,0 +1,15 @@
+{
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "tsc && vite build"
+	},
+	"dependencies": {
+		"micromark": "4.0.3",
+		"micromark-extension-gfm": "3.0.0"
+	},
+	"devDependencies": {
+		"typescript": "7.0.2",
+		"vite": "8.3.8"
+	}
+}

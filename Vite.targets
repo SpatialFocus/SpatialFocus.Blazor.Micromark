@@ -1,0 +1,79 @@
+<Project>
+
+	<!-- Builds a Razor class library's Vite bundle and registers the output as static web assets. Imported after the project
+	     added its sources to ViteInput and set the properties it changes -->
+
+	<PropertyGroup>
+		<ViteOutDir Condition="'$(ViteOutDir)' == ''">$([MSBuild]::NormalizeDirectory($(MSBuildProjectDirectory), $(BaseIntermediateOutputPath), 'vite'))</ViteOutDir>
+		<!-- The folder below the project's _content path the output is served from -->
+		<ViteAssetPath Condition="'$(ViteAssetPath)' != ''">$([MSBuild]::EnsureTrailingSlash('$(ViteAssetPath)'))</ViteAssetPath>
+		<NpmInstallCommand Condition="'$(NpmInstallCommand)' == ''">npm ci</NpmInstallCommand>
+		<ViteBuildCommand Condition="'$(ViteBuildCommand)' == ''">npm run build</ViteBuildCommand>
+		<!-- Beside the output folder, which Vite empties -->
+		<_ViteStamp>$(ViteOutDir.TrimEnd('\/')).stamp</_ViteStamp>
+
+		<ResolveStaticWebAssetsInputsDependsOn>
+			RegisterViteStaticWebAssets;
+			$(ResolveStaticWebAssetsInputsDependsOn)
+		</ResolveStaticWebAssetsInputsDependsOn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<_ViteProjectFile Include="package.json;package-lock.json" />
+		<_ViteProjectFile Include="tsconfig.json" Condition="Exists('$(MSBuildProjectDirectory)\tsconfig.json')" />
+		<ViteInput Include="@(_ViteProjectFile);vite.config.*" />
+		<!-- The SDK takes *.json as content, which would publish and pack these build inputs -->
+		<Content Remove="@(_ViteProjectFile)" />
+		<None Include="@(_ViteProjectFile)" />
+	</ItemGroup>
+
+	<!-- npm writes node_modules\.package-lock.json last in every install -->
+	<Target Name="NpmInstall" Inputs="package.json;package-lock.json" Outputs="node_modules\.package-lock.json">
+		<Exec Command="$(NpmInstallCommand)" />
+	</Target>
+
+	<Target Name="NpmRunBuild" DependsOnTargets="NpmInstall" Inputs="@(ViteInput)" Outputs="$(_ViteStamp)">
+		<Exec Command="$(ViteBuildCommand)" EnvironmentVariables="VITE_OUT_DIR=$(ViteOutDir)" />
+		<Touch Files="$(_ViteStamp)" AlwaysCreate="true" />
+	</Target>
+
+	<!-- Each target framework's build calls this. MSBuild builds a project once per set of global properties, so npm runs once -->
+	<Target Name="BuildViteBundle" Condition="'$(DesignTimeBuild)' != 'true'">
+		<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="NpmRunBuild" Properties="BuildingViteBundle=true" RemoveProperties="TargetFramework" />
+	</Target>
+
+	<Target Name="RegisterViteStaticWebAssets" DependsOnTargets="BuildViteBundle">
+		<ItemGroup>
+			<_ViteAssets Include="$(ViteOutDir)**\*" Condition="Exists('$(ViteOutDir)')" />
+		</ItemGroup>
+
+		<!-- In a target, the Include above sees %(RecursiveDir) and %(Filename) empty, so the Link is a step of its own -->
+		<ItemGroup>
+			<_ViteAssets>
+				<Link>wwwroot\$(ViteAssetPath)%(RecursiveDir)%(Filename)%(Extension)</Link>
+			</_ViteAssets>
+		</ItemGroup>
+
+		<!-- The files are loaded by the names Vite gave them, so their routes carry no fingerprint -->
+		<DefineStaticWebAssets Condition="'@(_ViteAssets)' != ''" CandidateAssets="@(_ViteAssets)" FingerprintCandidates="false"
+			RelativePathPattern="wwwroot/**" SourceType="Discovered" SourceId="$(PackageId)" ContentRoot="$(ViteOutDir)"
+			BasePath="$(StaticWebAssetBasePath)" AssetMergeSource="$(StaticWebAssetMergeTarget)">
+			<Output TaskParameter="Assets" ItemName="_ViteStaticWebAssets" />
+		</DefineStaticWebAssets>
+
+		<ItemGroup>
+			<StaticWebAsset Include="@(_ViteStaticWebAssets)" />
+		</ItemGroup>
+
+		<DefineStaticWebAssetEndpoints Condition="'@(_ViteStaticWebAssets)' != ''" CandidateAssets="@(_ViteStaticWebAssets)"
+			ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+			<Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+		</DefineStaticWebAssetEndpoints>
+	</Target>
+
+	<Target Name="CleanViteBundle" BeforeTargets="Clean">
+		<RemoveDir Directories="$(ViteOutDir)" />
+		<Delete Files="$(_ViteStamp)" />
+	</Target>
+
+</Project>
