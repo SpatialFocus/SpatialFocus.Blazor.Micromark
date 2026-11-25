@@ -4,6 +4,7 @@ using Microsoft.Playwright.Xunit.v3;
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
 [Collection(PackageCollection.Name)]
+[Trait("Tier", "Package")]
 public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 {
 	private const string BundlePath = "_content/SpatialFocus.Blazor.Micromark/micromark.js";

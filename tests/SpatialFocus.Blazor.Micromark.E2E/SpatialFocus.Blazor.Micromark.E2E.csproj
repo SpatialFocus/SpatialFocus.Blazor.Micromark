@@ -5,7 +5,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Kestrel, which serves the published sample -->
+		<!-- Kestrel, which serves the sample -->
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	</ItemGroup>
 
@@ -20,7 +20,20 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- Builds the sample with the tests, whose BuiltSampleFixture serves its output -->
+		<ProjectReference Include="..\..\samples\SpatialFocus.Blazor.Micromark.Sample\SpatialFocus.Blazor.Micromark.Sample.csproj"
+			ReferenceOutputAssembly="false" OutputItemType="SampleAssembly" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Using Include="Xunit" />
 	</ItemGroup>
+
+	<!-- The path of the sample's assembly, beside which BuiltSampleFixture finds the build's static web assets manifest -->
+	<Target Name="AddSampleAssemblyMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveProjectReferences">
+		<ItemGroup>
+			<AssemblyMetadata Include="SampleAssembly" Value="@(SampleAssembly)" />
+		</ItemGroup>
+	</Target>
 
 </Project>

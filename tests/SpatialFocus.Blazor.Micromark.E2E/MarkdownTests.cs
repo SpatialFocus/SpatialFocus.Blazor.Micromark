@@ -3,8 +3,8 @@ using Microsoft.Playwright.Xunit.v3;
 
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-[Collection(PackageCollection.Name)]
-public sealed class MarkdownTests(PackedSampleFixture sample) : PageTest
+// Run once per fixture, by BuiltSampleMarkdownTests and PackedSampleMarkdownTests
+public abstract class MarkdownTests(SampleFixture sample) : PageTest
 {
 	// Records the component's element as Blazor adds it to the page, with the HTML where it came with the first render
 	private const string RecordFirstRender = """
