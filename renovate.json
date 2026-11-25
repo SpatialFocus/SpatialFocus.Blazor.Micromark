@@ -1,0 +1,55 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": [
+		"Weekly grouped PRs for the tooling, micromark and majors on any day. A person merges them, Renovate neither merges nor publishes.",
+		"micromark and micromark-extension-gfm go into the bundle and commit as fix(deps). Their transitive packages, which the bundle holds too, move with the weekly lock file maintenance. NuGet packages, Vite, TypeScript and the workflow build, test and run the sample and commit as chore(deps).",
+		"Versions younger than 3 days are not proposed (supply chain), which Renovate also passes to npm for the lock file; vulnerability alerts (OSV) ignore that wait and the schedule."
+	],
+	"extends": ["config:recommended", ":semanticCommits"],
+	"labels": ["dependencies"],
+	"timezone": "Europe/Vienna",
+	"minimumReleaseAge": "3 days",
+	"osvVulnerabilityAlerts": true,
+	"lockFileMaintenance": { "enabled": true },
+	"packageRules": [
+		{
+			"description": "The library's dependency stays on each framework's lowest version, so the package accepts every patch a consumer runs, see Directory.Packages.props",
+			"matchManagers": ["nuget"],
+			"matchPackageNames": ["Microsoft.AspNetCore.Components.Web"],
+			"enabled": false
+		},
+		{
+			"description": "The sample's packages exist once per target framework and each stays on its major. A new .NET major changes TargetFrameworks, the SDK and these packages together",
+			"matchManagers": ["nuget"],
+			"matchPackageNames": ["/^Microsoft\\.AspNetCore\\./", "dotnet-sdk"],
+			"matchUpdateTypes": ["major"],
+			"enabled": false
+		},
+		{
+			"description": "All NuGet minor and patch updates in one weekly PR",
+			"matchManagers": ["nuget"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "NuGet non-major",
+			"schedule": ["before 6am on monday"]
+		},
+		{
+			"description": "micromark and its GFM extension in one PR, since both change the bundle and its notices",
+			"matchManagers": ["npm"],
+			"matchDepTypes": ["dependencies"],
+			"groupName": "micromark"
+		},
+		{
+			"description": "Vite and TypeScript build the bundle and stay out of it: one weekly PR",
+			"matchManagers": ["npm"],
+			"matchDepTypes": ["devDependencies"],
+			"groupName": "Bundle tooling",
+			"schedule": ["before 6am on monday"]
+		},
+		{
+			"description": "GitHub Actions and the workflow's Node version in one weekly PR, majors included (actions only publish major tags)",
+			"matchManagers": ["github-actions"],
+			"groupName": "CI",
+			"schedule": ["before 6am on monday"]
+		}
+	]
+}
