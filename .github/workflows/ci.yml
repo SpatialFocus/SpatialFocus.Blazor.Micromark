@@ -1,5 +1,6 @@
 # Verifies every push to a branch and every pull request from a fork: the build, the tests against the sample's build and
-# the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK.
+# the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK, and once with the
+# sample compiled ahead of time.
 name: CI
 
 on:
@@ -47,16 +48,20 @@ jobs:
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.E2E --no-build --filter-trait "Tier=Build" --output Detailed
 
   # The tests against the nupkg. The SDK of global.json packs the library and runs the tests, the matrix's SDK publishes
-  # the sample for its own framework, see PackedSampleFixture
+  # the sample for its own framework, see PackedSampleFixture. One run compiles the sample ahead of time
   package:
-    name: package (.NET ${{ matrix.sdk }} SDK)
+    name: package (.NET ${{ matrix.sdk }} SDK${{ matrix.aot && ', AOT' || '' }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        sdk: ['10.0', '11.0']
+        include:
+          - sdk: '10.0'
+          - sdk: '11.0'
+          - sdk: '11.0'
+            aot: true
     steps:
       - uses: actions/checkout@v7
 
@@ -71,6 +76,9 @@ jobs:
           global-json-file: global.json
           dotnet-version: ${{ matrix.sdk }}.x
 
+      - if: matrix.aot
+        run: dotnet workload install wasm-tools
+
       - run: dotnet build tests/SpatialFocus.Blazor.Micromark.E2E
 
       - run: pwsh tests/SpatialFocus.Blazor.Micromark.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
@@ -78,3 +86,5 @@ jobs:
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.E2E --no-build --filter-trait "Tier=Package" --output Detailed
         env:
           SAMPLE_SDK: ${{ matrix.sdk }}
+          # MSBuild reads it as a property, so the fixture's publish compiles the sample ahead of time
+          RunAOTCompilation: ${{ matrix.aot }}
