@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
+	<!-- The framework PackedSampleFixture publishes for. TargetFramework on the command line would not reach the restore -->
+	<PropertyGroup Condition="'$(SampleTargetFramework)' != ''">
+		<TargetFramework>$(SampleTargetFramework)</TargetFramework>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />

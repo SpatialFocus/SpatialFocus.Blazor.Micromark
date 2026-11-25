@@ -11,6 +11,9 @@ public sealed class PackedSampleFixture : SampleFixture
 			".nuget",
 			"packages");
 
+	// The SDK a consumer publishes the sample with, as major and minor such as 10.0. The workflow sets it per run
+	private static string? SampleSdk => Environment.GetEnvironmentVariable("SAMPLE_SDK") is { Length: > 0, } sdk ? sdk : null;
+
 	protected override async Task<WebApplicationBuilder> CreateBuilderAsync(CancellationToken cancellationToken)
 	{
 		// The source nuget.config calls local
@@ -40,6 +43,7 @@ public sealed class PackedSampleFixture : SampleFixture
 		string version = FormattableString.Invariant($"0.0.0-local.{DateTimeOffset.UtcNow:yyyyMMddHHmmss}");
 
 		await DotNet.RunAsync(
+			Repository.Root,
 			cancellationToken,
 			"pack",
 			Repository.Library,
@@ -51,21 +55,57 @@ public sealed class PackedSampleFixture : SampleFixture
 			feed,
 			$"-p:Version={version}");
 
+		string consumer = Repository.Root;
+		string artifacts = Path.Combine(work, "sample");
+		string[] framework = [];
+
+		if (SampleSdk is { } sdk)
+		{
+			// A folder with a global.json of its own, so dotnet runs on the consumer's SDK when started there
+			consumer = Path.Combine(work, $"sdk-{sdk}");
+			artifacts = Path.Combine(consumer, "sample");
+			framework = [$"-p:SampleTargetFramework=net{sdk}",];
+
+			Directory.CreateDirectory(consumer);
+
+			await File.WriteAllTextAsync(
+				Path.Combine(consumer, "global.json"),
+				$$"""{ "sdk": { "version": "{{sdk}}.100", "rollForward": "latestFeature" } }""",
+				cancellationToken);
+
+			// MSBuild names the SDK it loads for the sample, so a run on another one fails here
+			string loaded = await DotNet.RunAsync(
+				consumer,
+				cancellationToken,
+				"msbuild",
+				Repository.Sample,
+				"-getProperty:NETCoreSdkVersion");
+
+			if (!loaded.TrimStart().StartsWith($"{sdk}.", StringComparison.Ordinal))
+			{
+				throw new InvalidOperationException($"The sample builds with the SDK {loaded.Trim()}, the run asks for {sdk}.");
+			}
+		}
+
 		// The nupkg is extracted below artifacts and every other package is read from the machine's packages folder
 		await DotNet.RunAsync(
+			consumer,
 			cancellationToken,
-			"publish",
-			Repository.Sample,
-			"--configuration",
-			"Release",
-			"--artifacts-path",
-			Path.Combine(work, "sample"),
-			"--output",
-			publish,
-			"-p:UsePackedPackage=true",
-			$"-p:MicromarkPackageVersion={version}",
-			$"-p:RestorePackagesPath={packages}",
-			$"-p:RestoreFallbackFolders={MachinePackagesFolder}");
+			[
+				"publish",
+				Repository.Sample,
+				"--configuration",
+				"Release",
+				"--artifacts-path",
+				artifacts,
+				"--output",
+				publish,
+				"-p:UsePackedPackage=true",
+				$"-p:MicromarkPackageVersion={version}",
+				$"-p:RestorePackagesPath={packages}",
+				$"-p:RestoreFallbackFolders={MachinePackagesFolder}",
+				.. framework,
+			]);
 
 		return WebApplication.CreateSlimBuilder(
 			new WebApplicationOptions { ContentRootPath = publish, WebRootPath = Path.Combine(publish, "wwwroot"), });

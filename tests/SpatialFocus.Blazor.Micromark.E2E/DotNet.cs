@@ -8,11 +8,12 @@ internal static class DotNet
 	// The build that started the tests sets these, which would point a child build at its MSBuild
 	private static readonly string[] InheritedBuildVariables = ["MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILD_EXE_PATH",];
 
-	public static async Task RunAsync(CancellationToken cancellationToken, params string[] arguments)
+	// workingDirectory decides the SDK, through the global.json nearest to it
+	public static async Task<string> RunAsync(string workingDirectory, CancellationToken cancellationToken, params string[] arguments)
 	{
 		ProcessStartInfo startInfo = new("dotnet")
 		{
-			WorkingDirectory = Repository.Root,
+			WorkingDirectory = workingDirectory,
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 		};
@@ -51,5 +52,7 @@ internal static class DotNet
 		{
 			throw new InvalidOperationException($"dotnet {string.Join(' ', arguments)} exited with {process.ExitCode}:{Environment.NewLine}{output}");
 		}
+
+		return output.ToString();
 	}
 }
