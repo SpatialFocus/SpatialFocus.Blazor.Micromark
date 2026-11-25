@@ -42,6 +42,7 @@
 		<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="NpmRunBuild" Properties="BuildingViteBundle=true" RemoveProperties="TargetFramework" />
 	</Target>
 
+	<!-- Registers the files the way the SDK registers tsc's output, see https://github.com/dotnet/sdk/pull/52302 -->
 	<Target Name="RegisterViteStaticWebAssets" DependsOnTargets="BuildViteBundle">
 		<ItemGroup>
 			<_ViteAssets Include="$(ViteOutDir)**\*" Condition="Exists('$(ViteOutDir)')" />

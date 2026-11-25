@@ -13,7 +13,13 @@
 		<File Path="stylecop.json" />
 		<File Path="Vite.targets" />
 	</Folder>
+	<Folder Name="/samples/">
+		<Project Path="samples/SpatialFocus.Blazor.Micromark.Sample/SpatialFocus.Blazor.Micromark.Sample.csproj" />
+	</Folder>
 	<Folder Name="/src/">
 		<Project Path="src/SpatialFocus.Blazor.Micromark/SpatialFocus.Blazor.Micromark.csproj" />
+	</Folder>
+	<Folder Name="/tests/">
+		<Project Path="tests/SpatialFocus.Blazor.Micromark.E2E/SpatialFocus.Blazor.Micromark.E2E.csproj" />
 	</Folder>
 </Solution>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
+		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark\SpatialFocus.Blazor.Micromark.csproj" />
+	</ItemGroup>
+
+	<!-- The nupkg that the tests' PackedSampleFixture packed into .nuget -->
+	<ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
+		<PackageReference Include="SpatialFocus.Blazor.Micromark" VersionOverride="$(MicromarkPackageVersion)" />
+	</ItemGroup>
+
+</Project>
