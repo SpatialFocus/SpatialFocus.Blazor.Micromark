@@ -27,6 +27,13 @@
 		<None Include="@(_ViteProjectFile)" />
 	</ItemGroup>
 
+	<!-- Visual Studio's up-to-date check takes the bundle's sources from here. A set of their own, since a changed bundle leaves the
+	     assembly as it is, see https://github.com/dotnet/project-system/blob/main/docs/up-to-date-check.md -->
+	<ItemGroup>
+		<UpToDateCheckInput Include="@(ViteInput)" Set="Vite" />
+		<UpToDateCheckOutput Include="$(_ViteStamp)" Set="Vite" />
+	</ItemGroup>
+
 	<!-- npm writes node_modules\.package-lock.json last in every install -->
 	<Target Name="NpmInstall" Inputs="package.json;package-lock.json" Outputs="node_modules\.package-lock.json">
 		<Exec Command="$(NpmInstallCommand)" />
