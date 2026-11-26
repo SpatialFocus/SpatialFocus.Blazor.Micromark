@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Acornima.Ast;
 using Jint;
+using Jint.Constraints;
 using Jint.Native;
 
 namespace SpatialFocus.Blazor.Micromark.Server.Jint;
@@ -11,7 +12,8 @@ namespace SpatialFocus.Blazor.Micromark.Server.Jint;
 /// <remarks>
 ///     The rendering is synchronous and needs no browser, so static server rendering and prerendering show the HTML. It
 ///     takes CPU time in proportion to the text and nothing is cached: wrap the renderer where the same text is shown
-///     often.
+///     often. micromark takes quadratic time for some texts, so a rendering beyond the timeout ends with a
+///     <see cref="TimeoutException" />.
 /// </remarks>
 public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 {
@@ -23,7 +25,31 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 	// An engine serves one thread at a time, so concurrent renderings each take one and hand it back
 	private readonly ConcurrentBag<Micromark> engines = [];
 
+	private readonly TimeSpan timeout;
+
 	private bool disposed;
+
+	/// <summary>
+	///     Initializes a new instance of the <see cref="JintMarkdownRenderer" /> class, which gives a rendering five seconds.
+	/// </summary>
+	public JintMarkdownRenderer()
+		: this(TimeSpan.FromSeconds(5))
+	{
+	}
+
+	/// <summary>
+	///     Initializes a new instance of the <see cref="JintMarkdownRenderer" /> class.
+	/// </summary>
+	/// <param name="timeout">The time a rendering may take, <see cref="Timeout.InfiniteTimeSpan" /> for no limit.</param>
+	public JintMarkdownRenderer(TimeSpan timeout)
+	{
+		if (timeout != Timeout.InfiniteTimeSpan)
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeout, TimeSpan.Zero);
+		}
+
+		this.timeout = timeout;
+	}
 
 	/// <inheritdoc />
 	public void Dispose()
@@ -54,14 +80,23 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 			micromark = new Micromark();
 		}
 
+		string html;
+
 		try
 		{
-			return ValueTask.FromResult(micromark.Render(markdown, options));
+			html = micromark.Render(markdown, options, this.timeout, cancellationToken);
 		}
-		finally
+		catch
 		{
-			this.engines.Add(micromark);
+			// Stopped in the middle of a rendering, the engine renders no other
+			micromark.Dispose();
+
+			throw;
 		}
+
+		this.engines.Add(micromark);
+
+		return ValueTask.FromResult(html);
 	}
 
 	private static string ReadBundle()
@@ -77,19 +112,36 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 	// One engine with the bundle loaded
 	private sealed class Micromark : IDisposable
 	{
-		private readonly Engine engine = new();
+		private readonly Engine engine;
+
+		// The time and the token of one rendering. At rest while the engine waits for the next
+		private readonly OperationDeadlineConstraint limits = new();
 
 		private readonly JsValue render;
 
 		public Micromark()
 		{
+			this.engine = new Engine(options => options.Constraint(this.limits));
 			this.engine.Modules.Add(BundleName, x => x.AddModule(Bundle.Value));
 			this.render = this.engine.Modules.Import(BundleName).Get("render");
 		}
 
 		public void Dispose() => this.engine.Dispose();
 
-		public string Render(string markdown, MarkdownOptions options) =>
-			this.engine.Invoke(this.render, markdown, options.Gfm, options.AllowDangerousHtml, options.AllowDangerousProtocol).AsString();
+		public string Render(string markdown, MarkdownOptions options, TimeSpan timeout, CancellationToken cancellationToken)
+		{
+			this.limits.Begin(timeout, cancellationToken);
+
+			try
+			{
+				return this.engine
+					.Invoke(this.render, markdown, options.Gfm, options.AllowDangerousHtml, options.AllowDangerousProtocol)
+					.AsString();
+			}
+			finally
+			{
+				this.limits.End();
+			}
+		}
 	}
 }

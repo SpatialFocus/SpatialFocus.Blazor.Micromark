@@ -2,6 +2,7 @@
 SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer
 SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.Dispose() -> void
 SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.JintMarkdownRenderer() -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.JintMarkdownRenderer(System.TimeSpan timeout) -> void
 SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.RenderAsync(string! markdown, SpatialFocus.Blazor.Micromark.MarkdownOptions? options = null, SpatialFocus.Blazor.Micromark.MarkdownRenderMode mode = SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
 SpatialFocus.Blazor.Micromark.Server.Jint.ServiceCollectionExtensions
-static SpatialFocus.Blazor.Micromark.Server.Jint.ServiceCollectionExtensions.AddMicromarkJint(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, bool interactive = false) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static SpatialFocus.Blazor.Micromark.Server.Jint.ServiceCollectionExtensions.AddMicromarkJint(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, bool interactive = false, System.TimeSpan? timeout = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

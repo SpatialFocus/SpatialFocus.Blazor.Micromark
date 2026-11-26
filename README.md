@@ -111,6 +111,10 @@ as well, without the trip to the browser.
 > Jint interprets JavaScript, and the package caches nothing. A rendering takes significantly longer than in a browser,
 > which shows mostly with long texts. Where that matters, cache the HTML in a renderer of your own, or run micromark on
 > a faster engine such as V8 there.
+>
+> micromark takes quadratic time for some texts, which matters where users write the markdown. A rendering in Jint
+> therefore ends with a `TimeoutException` after five seconds, and the `timeout` of `AddMicromarkJint` sets another
+> limit.
 
 `JintMarkdownRenderer` and `BrowserMarkdownRenderer` are public, so an `IMarkdownRenderer` of your own can wrap them.
 Registered after `AddMicromarkJint()`, it replaces the package's.

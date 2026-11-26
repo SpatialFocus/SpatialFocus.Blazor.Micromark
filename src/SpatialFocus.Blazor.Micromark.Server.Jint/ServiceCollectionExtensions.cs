@@ -19,13 +19,17 @@ public static class ServiceCollectionExtensions
 	///     browser. <see langword="true" /> renders those in Jint as well, which saves the trip to the browser on
 	///     Interactive Server and takes the server's CPU for every rendering.
 	/// </param>
+	/// <param name="timeout">
+	///     The time a rendering in Jint may take before it ends with a <see cref="TimeoutException" />: five seconds when
+	///     <see langword="null" />, no limit with <see cref="Timeout.InfiniteTimeSpan" />.
+	/// </param>
 	/// <returns>The same services.</returns>
-	public static IServiceCollection AddMicromarkJint(this IServiceCollection services, bool interactive = false)
+	public static IServiceCollection AddMicromarkJint(this IServiceCollection services, bool interactive = false, TimeSpan? timeout = null)
 	{
 		ArgumentNullException.ThrowIfNull(services);
 
 		services.AddMicromark();
-		services.TryAddSingleton<JintMarkdownRenderer>();
+		services.TryAddSingleton(_ => timeout is { } limit ? new JintMarkdownRenderer(limit) : new JintMarkdownRenderer());
 
 		if (interactive)
 		{

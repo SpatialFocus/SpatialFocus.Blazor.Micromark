@@ -1,6 +1,6 @@
-# Verifies every push to a branch and every pull request from a fork: the build, the tests against the samples' build and
-# the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK, and once with the
-# sample compiled ahead of time.
+# Verifies every push to a branch and every pull request from a fork: the build, the unit tests, the tests against the
+# samples' build and the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK,
+# and once with the sample compiled ahead of time.
 name: CI
 
 on:
@@ -23,7 +23,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  # The whole solution, and the tests against the two samples as that build left them
+  # The whole solution, the Jint package's unit tests and the tests against the two samples as that build left them
   build:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
@@ -42,6 +42,8 @@ jobs:
           global-json-file: global.json
 
       - run: dotnet build
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests --no-build --output Detailed
 
       - run: pwsh tests/SpatialFocus.Blazor.Micromark.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 
