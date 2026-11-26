@@ -1,4 +1,4 @@
-# Verifies every push to a branch and every pull request from a fork: the build, the tests against the sample's build and
+# Verifies every push to a branch and every pull request from a fork: the build, the tests against the samples' build and
 # the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK, and once with the
 # sample compiled ahead of time.
 name: CI
@@ -23,7 +23,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  # The whole solution, and the tests against the sample as that build left it
+  # The whole solution, and the tests against the two samples as that build left them
   build:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest

@@ -6,17 +6,6 @@ namespace SpatialFocus.Blazor.Micromark.E2E;
 // Run once per fixture, by BuiltSampleMarkdownTests and PackedSampleMarkdownTests
 public abstract class MarkdownTests(SampleFixture sample) : PageTest
 {
-	// Records the component's element as Blazor adds it to the page, with the HTML where it came with the first render
-	private const string RecordFirstRender = """
-		new MutationObserver(() => {
-			const element = document.querySelector('[data-testid="html"]');
-
-			if (element && window.firstRender === undefined) {
-				window.firstRender = element.innerHTML;
-			}
-		}).observe(document, { childList: true, subtree: true });
-		""";
-
 	private ILocator Html => Page.GetByTestId("html");
 
 	[Fact]
@@ -71,13 +60,13 @@ public abstract class MarkdownTests(SampleFixture sample) : PageTest
 	[Fact]
 	public async Task TheHtmlComesWithTheFirstRender()
 	{
-		await Page.AddInitScriptAsync(RecordFirstRender);
+		await Page.AddInitScriptAsync(FirstRender.Record);
 		await Page.GotoAsync(sample.BaseUrl);
 
 		await Expect(Html.Locator("h1")).ToHaveTextAsync("Hello world");
 		await Expect(Html.Locator("h1 em")).ToHaveTextAsync("world");
 
-		Assert.Contains("<h1>Hello <em>world</em></h1>", await Page.EvaluateAsync<string>("window.firstRender"), StringComparison.Ordinal);
+		Assert.Contains("<h1>Hello <em>world</em></h1>", await Page.EvaluateAsync<string>(FirstRender.Recorded), StringComparison.Ordinal);
 	}
 
 	[Fact]
@@ -88,11 +77,11 @@ public abstract class MarkdownTests(SampleFixture sample) : PageTest
 			"**/*.lib.module.js",
 			route => route.FulfillAsync(new RouteFulfillOptions { ContentType = "text/javascript", Body = "export {};", }));
 
-		await Page.AddInitScriptAsync(RecordFirstRender);
+		await Page.AddInitScriptAsync(FirstRender.Record);
 		await Page.GotoAsync(sample.BaseUrl);
 
 		await Expect(Html.Locator("h1")).ToHaveTextAsync("Hello world");
 
-		Assert.DoesNotContain("<h1>", await Page.EvaluateAsync<string>("window.firstRender"), StringComparison.Ordinal);
+		Assert.DoesNotContain("<h1>", await Page.EvaluateAsync<string>(FirstRender.Recorded), StringComparison.Ordinal);
 	}
 }

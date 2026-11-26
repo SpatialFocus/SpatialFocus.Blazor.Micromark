@@ -20,19 +20,22 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Builds the sample with the tests, whose BuiltSampleFixture serves its output -->
+		<!-- Builds both samples with the tests: BuiltSampleFixture serves the standalone one, WebAppSampleFixture runs the Web App -->
 		<ProjectReference Include="..\..\samples\SpatialFocus.Blazor.Micromark.Sample\SpatialFocus.Blazor.Micromark.Sample.csproj"
 			ReferenceOutputAssembly="false" OutputItemType="SampleAssembly" />
+		<ProjectReference Include="..\..\samples\SpatialFocus.Blazor.Micromark.Sample.WebApp\SpatialFocus.Blazor.Micromark.Sample.WebApp.csproj"
+			ReferenceOutputAssembly="false" OutputItemType="WebAppSampleAssembly" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Xunit" />
 	</ItemGroup>
 
-	<!-- The path of the sample's assembly, beside which BuiltSampleFixture finds the build's static web assets manifest -->
+	<!-- The paths of the samples' assemblies, which the fixtures read from the tests' assembly -->
 	<Target Name="AddSampleAssemblyMetadata" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveProjectReferences">
 		<ItemGroup>
 			<AssemblyMetadata Include="SampleAssembly" Value="@(SampleAssembly)" />
+			<AssemblyMetadata Include="WebAppSampleAssembly" Value="@(WebAppSampleAssembly)" />
 		</ItemGroup>
 	</Target>
 

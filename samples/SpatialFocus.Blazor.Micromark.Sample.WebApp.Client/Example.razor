@@ -1,0 +1,10 @@
+<p>
+	Renderer: <span data-testid="renderer">@RendererInfo.Name</span>,
+	interactive: <span data-testid="interactive">@RendererInfo.IsInteractive</span>
+</p>
+
+<Markdown Value="@Text" data-testid="html" />
+
+@code {
+	private const string Text = "# Hello *world*\n\n~~gone~~";
+}

@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
 internal static class Repository
@@ -8,6 +10,11 @@ internal static class Repository
 
 	public static string Sample =>
 		Path.Combine(Root, "samples", "SpatialFocus.Blazor.Micromark.Sample", "SpatialFocus.Blazor.Micromark.Sample.csproj");
+
+	// The path the project file wrote into the tests' assembly, from its reference to a sample
+	public static string BuiltAssembly(string key) =>
+		typeof(Repository).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(x => x.Key == key).Value ??
+		throw new InvalidOperationException("The tests were built without the sample.");
 
 	private static string FindRoot()
 	{

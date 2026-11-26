@@ -67,10 +67,11 @@ micromark on first use and the component shows the HTML once it arrives.
 | Hosting model | Behaviour | Tested |
 |---|---|:---:|
 | Standalone WebAssembly | HTML with the first render | :white_check_mark: |
-| Blazor Web App, Interactive WebAssembly or Auto | HTML with the first render on WebAssembly | :x: |
-| Blazor Web App, Interactive Server | HTML after the first render, rendered in the browser | :x: |
-| Prerendering | Empty in the prerendered page, filled once the component is interactive | :x: |
-| Static server rendering | Stays empty | :x: |
+| Blazor Web App, Interactive WebAssembly | HTML with the first render | :white_check_mark: |
+| Blazor Web App, Interactive Server | HTML after the first render, rendered in the browser | :white_check_mark: |
+| Blazor Web App, Interactive Auto | As Interactive Server on the first visit, as Interactive WebAssembly after it | :white_check_mark: |
+| Prerendering | Empty in the prerendered page, filled once the component is interactive | :white_check_mark: |
+| Static server rendering | Stays empty | :white_check_mark: |
 | Blazor Hybrid | HTML after the first render | :x: |
 
 For prerendering and static server rendering, register an `IMarkdownRenderer` of your own that runs on the server, with
