@@ -13,9 +13,9 @@
 	"lockFileMaintenance": { "enabled": true },
 	"packageRules": [
 		{
-			"description": "The library's dependency stays on each framework's lowest version, so the package accepts every patch a consumer runs, see Directory.Packages.props",
+			"description": "The packages' dependencies on the framework stay on each framework's lowest version, so the packages accept every patch a consumer runs, see Directory.Packages.props",
 			"matchManagers": ["nuget"],
-			"matchPackageNames": ["Microsoft.AspNetCore.Components.Web"],
+			"matchPackageNames": ["Microsoft.AspNetCore.Components.Web", "Microsoft.Extensions.ObjectPool"],
 			"enabled": false
 		},
 		{

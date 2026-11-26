@@ -29,16 +29,21 @@ public static class ServiceCollectionExtensions
 		ArgumentNullException.ThrowIfNull(services);
 
 		services.AddMicromark();
-		services.TryAddSingleton(_ => timeout is { } limit ? new JintMarkdownRenderer(limit) : new JintMarkdownRenderer());
+
+		// In place of an earlier registration, so the last call decides
+		services.Replace(
+			ServiceDescriptor.Singleton(_ => timeout is { } limit ? new JintMarkdownRenderer(limit) : new JintMarkdownRenderer()));
 
 		if (interactive)
 		{
 			// A singleton like the renderer it hands out, which a scope would dispose with itself
-			services.AddSingleton<IMarkdownRenderer>(serviceProvider => serviceProvider.GetRequiredService<JintMarkdownRenderer>());
+			services.Replace(
+				ServiceDescriptor.Singleton<IMarkdownRenderer>(serviceProvider =>
+					serviceProvider.GetRequiredService<JintMarkdownRenderer>()));
 		}
 		else
 		{
-			services.AddScoped<IMarkdownRenderer, StaticPassMarkdownRenderer>();
+			services.Replace(ServiceDescriptor.Scoped<IMarkdownRenderer, StaticPassMarkdownRenderer>());
 		}
 
 		return services;

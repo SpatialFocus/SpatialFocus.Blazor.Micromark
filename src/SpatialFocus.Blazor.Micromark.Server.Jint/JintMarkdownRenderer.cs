@@ -1,8 +1,8 @@
-using System.Collections.Concurrent;
 using Acornima.Ast;
 using Jint;
 using Jint.Constraints;
 using Jint.Native;
+using Microsoft.Extensions.ObjectPool;
 
 namespace SpatialFocus.Blazor.Micromark.Server.Jint;
 
@@ -22,8 +22,10 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 	// Parsed once and shared by every engine
 	private static readonly Lazy<Prepared<Module>> Bundle = new(() => Engine.PrepareModule(ReadBundle(), BundleName));
 
-	// An engine serves one thread at a time, so concurrent renderings each take one and hand it back
-	private readonly ConcurrentBag<Micromark> engines = [];
+	// An engine serves one thread at a time, so concurrent renderings each take one and hand it back. One per processor
+	// stays for the next renderings, since more of them at once render no faster
+	private readonly ObjectPool<Micromark> engines =
+		new DefaultObjectPoolProvider { MaximumRetained = Environment.ProcessorCount }.Create<Micromark>();
 
 	private readonly TimeSpan timeout;
 
@@ -56,10 +58,8 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 	{
 		this.disposed = true;
 
-		while (this.engines.TryTake(out Micromark? micromark))
-		{
-			micromark.Dispose();
-		}
+		// For a disposable type the provider's pool is disposable: it disposes its engines, and each that comes back later
+		((IDisposable)this.engines).Dispose();
 	}
 
 	/// <inheritdoc />
@@ -75,10 +75,7 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 
 		options ??= MarkdownOptions.Default;
 
-		if (!this.engines.TryTake(out Micromark? micromark))
-		{
-			micromark = new Micromark();
-		}
+		Micromark micromark = this.engines.Get();
 
 		string html;
 
@@ -94,7 +91,7 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 			throw;
 		}
 
-		this.engines.Add(micromark);
+		this.engines.Return(micromark);
 
 		return ValueTask.FromResult(html);
 	}

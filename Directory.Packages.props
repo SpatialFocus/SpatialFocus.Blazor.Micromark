@@ -16,12 +16,14 @@
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
-  <!-- Each framework's lowest version, so the package accepts every patch a consumer runs -->
+  <!-- Each framework's lowest version, so the packages accept every patch a consumer runs -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.ObjectPool" Version="11.0.0" />
   </ItemGroup>
   <!-- The sample, which the package tests also publish for net10.0 with the .NET 10 SDK -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
