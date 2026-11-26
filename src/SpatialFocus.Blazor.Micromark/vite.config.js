@@ -1,3 +1,4 @@
+import sbom from "rollup-plugin-sbom";
 import { defineConfig } from "vite";
 
 // Set by Vite.targets
@@ -8,6 +9,12 @@ if (!outDir) {
 }
 
 export default defineConfig({
+	// The npm packages in the bundle as a CycloneDX SBOM, which the project file packs. No root component, since
+	// package.json names none, and no timestamp, so the same sources give the same file
+	plugins: [
+		sbom({ autodetect: false, includeWellKnown: false, saveTimestamp: false, outDir: "sbom", outFilename: "micromark.cdx" }),
+	],
+
 	build: {
 		outDir,
 		emptyOutDir: true,

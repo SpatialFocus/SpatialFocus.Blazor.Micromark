@@ -53,6 +53,8 @@
 	<Target Name="RegisterViteStaticWebAssets" DependsOnTargets="BuildViteBundle">
 		<ItemGroup>
 			<_ViteAssets Include="$(ViteOutDir)**\*" Condition="Exists('$(ViteOutDir)')" />
+			<!-- ViteAssetExclude is a glob below the output folder, for output the project does not serve -->
+			<_ViteAssets Remove="$(ViteOutDir)$(ViteAssetExclude)" Condition="'$(ViteAssetExclude)' != ''" />
 		</ItemGroup>
 
 		<!-- In a target, the Include above sees %(RecursiveDir) and %(Filename) empty, so the Link is a step of its own -->

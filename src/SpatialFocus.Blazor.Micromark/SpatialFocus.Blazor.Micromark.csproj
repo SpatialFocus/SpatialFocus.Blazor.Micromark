@@ -40,6 +40,15 @@
 		<ViteInput Include="Scripts\**\*.ts" />
 	</ItemGroup>
 
+	<PropertyGroup>
+		<!-- The folder vite.config.js writes the bundle's SBOM to, which the item below packs into the package's root -->
+		<ViteAssetExclude>sbom/**</ViteAssetExclude>
+	</PropertyGroup>
+
 	<Import Project="..\..\Vite.targets" />
+
+	<ItemGroup>
+		<None Include="$(ViteOutDir)sbom\micromark.cdx.json" Pack="true" PackagePath="\" Visible="false" />
+	</ItemGroup>
 
 </Project>
