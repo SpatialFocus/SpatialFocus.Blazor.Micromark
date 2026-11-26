@@ -103,8 +103,9 @@ builder.Services.AddMicromark();
 
 Jint renders the passes without interactivity, the browser the interactive ones. An interactive component on the server
 starts with the HTML of its prerender pass, so nothing flickers, and asks the browser only once the markdown changes.
-`AddMicromarkJint(interactive: true)` renders the interactive passes on the server in Jint as well, without the trip to
-the browser.
+That HTML travels in the page, compressed and up to 6 KB for all its components. A component beyond that is rendered
+again once it is interactive. `AddMicromarkJint(interactive: true)` renders the interactive passes on the server in Jint
+as well, without the trip to the browser.
 
 > [!IMPORTANT]
 > Jint interprets JavaScript, and the package caches nothing. A rendering takes significantly longer than in a browser,

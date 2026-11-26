@@ -1,0 +1,46 @@
+@page "/server/long/{Kind}"
+@rendermode InteractiveServer
+@using System.Text
+
+<PageTitle>Interactive Server, long text</PageTitle>
+
+<p>Renderer: <span data-testid="renderer">@RendererInfo.Name</span></p>
+
+<Markdown Value="@text" data-testid="html" />
+
+@code {
+	private string text = string.Empty;
+
+	[Parameter]
+	public string Kind { get; set; } = string.Empty;
+
+	protected override void OnParametersSet() => text = Kind == "varied" ? Varied() : Repetitive();
+
+	// About 24 KB of HTML that compresses to about 1 KB
+	private static string Repetitive()
+	{
+		StringBuilder builder = new("# Hello *world*\n\n");
+
+		for (int i = 1; i <= 200; i++)
+		{
+			builder.Append($"- Item **{i}** with a [link](https://example.com/{i}) and some more words to fill the line\n");
+		}
+
+		return builder.ToString();
+	}
+
+	// About 24 KB of HTML from letters without a pattern, 15 KB compressed. The same in every pass
+	private static string Varied()
+	{
+		StringBuilder builder = new("# Hello *world*\n\n");
+		uint state = 12345;
+
+		for (int i = 0; i < 24000; i++)
+		{
+			state = (state * 1664525) + 1013904223;
+			builder.Append(i % 80 == 79 ? '\n' : (char)('a' + ((state >> 16) % 26)));
+		}
+
+		return builder.ToString();
+	}
+}

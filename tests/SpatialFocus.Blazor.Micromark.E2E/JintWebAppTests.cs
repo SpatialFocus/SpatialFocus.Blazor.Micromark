@@ -70,6 +70,35 @@ public sealed class JintWebAppTests(JintWebAppFixture sample) : PageTest
 		Assert.Equal(jint, await InnerHtmlAsync());
 	}
 
+	[Fact]
+	public async Task LongMarkdownBeyondTheBudgetIsRenderedAgain()
+	{
+		List<string> bundleRequests = WatchBundleRequests();
+
+		await Page.GotoAsync(Url("server/long/varied"));
+
+		// Too much handed-over HTML keeps the connection from starting
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("h1 em")).ToHaveTextAsync("world");
+
+		Assert.NotEmpty(bundleRequests);
+	}
+
+	[Fact]
+	public async Task LongMarkdownThatCompressesIsHandedOver()
+	{
+		List<string> bundleRequests = WatchBundleRequests();
+
+		await Page.AddInitScriptAsync(LostContent.Record);
+		await Page.GotoAsync(Url("server/long/repetitive"));
+
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("li")).ToHaveCountAsync(200);
+
+		Assert.False(await Page.EvaluateAsync<bool>(LostContent.Recorded));
+		Assert.Empty(bundleRequests);
+	}
+
 	[Theory]
 	[InlineData("server", "Server")]
 	[InlineData("webassembly", "WebAssembly")]

@@ -48,5 +48,18 @@ public sealed class JintInteractiveWebAppTests(JintInteractiveWebAppFixture samp
 		Assert.Contains("<h1>Hello <em>world</em></h1>", await Page.EvaluateAsync<string>(FirstRender.Recorded), StringComparison.Ordinal);
 	}
 
+	[Fact]
+	public async Task LongMarkdownBeyondTheBudgetNeverShowsTheElementEmpty()
+	{
+		await Page.AddInitScriptAsync(LostContent.Record);
+		await Page.GotoAsync(Url("server/long/varied"));
+
+		// Jint renders the interactive pass with its first render, with nothing handed over
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("h1 em")).ToHaveTextAsync("world");
+
+		Assert.False(await Page.EvaluateAsync<bool>(LostContent.Recorded));
+	}
+
 	private string Url(string path) => new Uri(new Uri(sample.BaseUrl), path).ToString();
 }
