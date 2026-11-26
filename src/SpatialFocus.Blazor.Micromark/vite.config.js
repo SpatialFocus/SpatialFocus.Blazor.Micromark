@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import sbom from "rollup-plugin-sbom";
 import { defineConfig } from "vite";
 
@@ -8,18 +9,31 @@ if (!outDir) {
 	throw new Error("VITE_OUT_DIR is not set: the bundle is built through SpatialFocus.Blazor.Micromark.csproj");
 }
 
-export default defineConfig({
-	// The npm packages in the bundle as a CycloneDX SBOM, which the project file packs. No root component, since
+// Two builds from the same sources and lock file: vite build for the browser, vite build --ssr for a JavaScript engine
+// on the server, which SpatialFocus.Blazor.Micromark.Server.Jint embeds. The second writes below the first's folder
+export default defineConfig(({ isSsrBuild }) => ({
+	// The npm packages in each bundle as a CycloneDX SBOM, which the bundle's package packs. No root component, since
 	// package.json names none, and no timestamp, so the same sources give the same file
 	plugins: [
-		sbom({ autodetect: false, includeWellKnown: false, saveTimestamp: false, outDir: "sbom", outFilename: "micromark.cdx" }),
+		sbom({
+			autodetect: false,
+			includeWellKnown: false,
+			saveTimestamp: false,
+			outDir: isSsrBuild ? "." : "sbom",
+			outFilename: isSsrBuild ? "micromark.server.cdx" : "micromark.cdx",
+		}),
 	],
 
-	build: {
-		outDir,
-		emptyOutDir: true,
+	// The server build bundles the npm packages too, which Vite leaves as imports there by default
+	ssr: { noExternal: true },
 
-		// Beside the bundle and a static web asset like it, so the nupkg and a consumer's app carry the licenses
+	build: {
+		outDir: isSsrBuild ? join(outDir, "server") : outDir,
+		emptyOutDir: true,
+		minify: true,
+
+		// Beside each bundle. The browser's is a static web asset like it, so the nupkg and a consumer's app carry the
+		// licenses, the server's goes into its package's root
 		license: { fileName: "THIRD-PARTY-NOTICES.txt" },
 
 		rolldownOptions: {
@@ -29,8 +43,8 @@ export default defineConfig({
 			input: "Scripts/micromark.ts",
 			output: {
 				// Consumers load the file by this name, so it carries no hash
-				entryFileNames: "micromark.js",
+				entryFileNames: isSsrBuild ? "micromark.server.js" : "micromark.js",
 			},
 		},
 	},
-});
+}));

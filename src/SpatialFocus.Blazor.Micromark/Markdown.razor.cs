@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace SpatialFocus.Blazor.Micromark;
 
@@ -38,6 +39,9 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 	public string? Value { get; set; }
 
 	[Inject]
+	private PrerenderedMarkdownState Prerendered { get; set; } = null!;
+
+	[Inject]
 	private IMarkdownRenderer Renderer { get; set; } = null!;
 
 	/// <inheritdoc />
@@ -58,6 +62,8 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 			return Task.CompletedTask;
 		}
 
+		bool first = this.renderedValue is null;
+
 		this.renderedValue = value;
 		this.renderedOptions = options;
 
@@ -69,6 +75,15 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 		if (value.Length == 0)
 		{
 			this.html = string.Empty;
+
+			return Task.CompletedTask;
+		}
+
+		string? key = PrerenderKey(value, options, first);
+
+		if (key is not null && RendererInfo.IsInteractive && Prerendered.TryGet(key, out string? prerendered))
+		{
+			this.html = prerendered;
 
 			return Task.CompletedTask;
 		}
@@ -91,15 +106,36 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 
 		if (rendering.IsCompletedSuccessfully)
 		{
-			this.html = rendering.Result;
+			Show(rendering.Result, key);
 
 			return Task.CompletedTask;
 		}
 
-		return ShowAsync(rendering, this.cancellation.Token);
+		return ShowAsync(rendering, key, this.cancellation.Token);
 	}
 
-	private async Task ShowAsync(ValueTask<string> rendering, CancellationToken cancellationToken)
+	// The key under which a prerender pass hands its HTML to the interactive pass that follows it on the server, which asks
+	// the browser otherwise. A static page has no second pass, and WebAssembly renders with its first
+	private string? PrerenderKey(string value, MarkdownOptions options, bool first)
+	{
+		bool handsOver = RendererInfo.IsInteractive
+			? first && !OperatingSystem.IsBrowser()
+			: AssignedRenderMode is InteractiveServerRenderMode or InteractiveAutoRenderMode;
+
+		return handsOver ? PrerenderedMarkdownState.Key(value, options) : null;
+	}
+
+	private void Show(string rendered, string? key)
+	{
+		this.html = rendered;
+
+		if (key is not null && !RendererInfo.IsInteractive)
+		{
+			Prerendered.Keep(key, rendered);
+		}
+	}
+
+	private async Task ShowAsync(ValueTask<string> rendering, string? key, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -107,7 +143,7 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 
 			if (!cancellationToken.IsCancellationRequested)
 			{
-				this.html = rendered;
+				Show(rendered, key);
 			}
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

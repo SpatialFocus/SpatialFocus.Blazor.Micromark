@@ -20,7 +20,8 @@ public static class ServiceCollectionExtensions
 
 		// Under its own type as well, for a renderer that wraps it
 		services.TryAddScoped<BrowserMarkdownRenderer>();
-		services.TryAddScoped<IMarkdownRenderer>(serviceProvider => serviceProvider.GetRequiredService<BrowserMarkdownRenderer>());
+		services.TryAddScoped<IMarkdownRenderer, BrowserMarkdownRenderer>();
+		services.TryAddScoped<PrerenderedMarkdownState>();
 
 		return services;
 	}

@@ -18,6 +18,8 @@ public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, 
 	// Set by SpatialFocus.Blazor.Micromark.lib.module.js before Blazor starts
 	private const string PreloadedRender = "SpatialFocusBlazorMicromark.render";
 
+	private bool disposed;
+
 	private IJSObjectReference? module;
 
 	private bool preloaded = js is IJSInProcessRuntime;
@@ -25,6 +27,8 @@ public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, 
 	/// <inheritdoc />
 	public async ValueTask DisposeAsync()
 	{
+		this.disposed = true;
+
 		if (this.module is null)
 		{
 			return;
@@ -52,6 +56,7 @@ public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, 
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(markdown);
+		ObjectDisposedException.ThrowIf(this.disposed, this);
 
 		options ??= MarkdownOptions.Default;
 

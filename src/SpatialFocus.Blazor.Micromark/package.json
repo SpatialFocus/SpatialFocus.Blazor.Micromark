@@ -2,7 +2,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "tsc && vite build"
+		"build": "tsc && vite build && vite build --ssr"
 	},
 	"dependencies": {
 		"micromark": "4.0.3",
