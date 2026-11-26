@@ -3,7 +3,15 @@ using Microsoft.JSInterop;
 
 namespace SpatialFocus.Blazor.Micromark;
 
-internal sealed class MicromarkRenderer(IJSRuntime js) : IMarkdownRenderer, IAsyncDisposable
+/// <summary>
+///     Renders markdown with micromark in the browser, through JavaScript interop.
+/// </summary>
+/// <remarks>
+///     On WebAssembly the rendering is synchronous once the package's JavaScript initializer has loaded micromark.
+///     Elsewhere it awaits the browser, which static server rendering and prerendering cannot reach.
+/// </remarks>
+/// <param name="js">The JavaScript runtime of the component's scope.</param>
+public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, IAsyncDisposable
 {
 	private const string BundlePath = "./_content/SpatialFocus.Blazor.Micromark/micromark.js";
 
@@ -14,6 +22,7 @@ internal sealed class MicromarkRenderer(IJSRuntime js) : IMarkdownRenderer, IAsy
 
 	private bool preloaded = js is IJSInProcessRuntime;
 
+	/// <inheritdoc />
 	public async ValueTask DisposeAsync()
 	{
 		if (this.module is null)
@@ -31,11 +40,16 @@ internal sealed class MicromarkRenderer(IJSRuntime js) : IMarkdownRenderer, IAsy
 		}
 	}
 
+	/// <inheritdoc />
 	[UnconditionalSuppressMessage(
 		"Trimming",
 		"IL2026:RequiresUnreferencedCode",
 		Justification = "The arguments are a string and three booleans, and the result is a string.")]
-	public ValueTask<string> RenderAsync(string markdown, MarkdownOptions? options = null, CancellationToken cancellationToken = default)
+	public ValueTask<string> RenderAsync(
+		string markdown,
+		MarkdownOptions? options = null,
+		MarkdownRenderMode mode = MarkdownRenderMode.Default,
+		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(markdown);
 

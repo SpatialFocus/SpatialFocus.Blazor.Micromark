@@ -1,4 +1,4 @@
-// Blazor waits for these before it starts, so MicromarkRenderer finds micromark loaded and renders synchronously
+// Blazor waits for these before it starts, so BrowserMarkdownRenderer finds micromark loaded and renders synchronously
 async function preload() {
 	const { render } = await import("./micromark.js");
 

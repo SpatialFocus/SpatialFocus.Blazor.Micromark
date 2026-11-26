@@ -75,11 +75,13 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 
 		this.cancellation = new CancellationTokenSource();
 
+		MarkdownRenderMode mode = RendererInfo.IsInteractive ? MarkdownRenderMode.Interactive : MarkdownRenderMode.Static;
+
 		ValueTask<string> rendering;
 
 		try
 		{
-			rendering = Renderer.RenderAsync(value, options, this.cancellation.Token);
+			rendering = Renderer.RenderAsync(value, options, mode, this.cancellation.Token);
 		}
 		catch (InvalidOperationException) when (!RendererInfo.IsInteractive)
 		{
