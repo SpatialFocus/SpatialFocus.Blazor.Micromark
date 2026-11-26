@@ -51,8 +51,9 @@ jobs:
 
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.E2E --no-build --filter-trait "Tier=Build" --output Detailed
 
-  # The tests against the nupkg. The SDK of global.json packs the library and runs the tests, the matrix's SDK publishes
-  # the sample for its own framework, see PackedSampleFixture. One run compiles the sample ahead of time
+  # The tests against the nupkgs. The SDK of global.json packs the libraries, publishes the Web App sample and runs the
+  # tests, the matrix's SDK publishes the standalone sample for its own framework, see PackageTier. One run compiles the
+  # samples' clients ahead of time
   package:
     name: package (.NET ${{ matrix.sdk }} SDK${{ matrix.aot && ', AOT' || '' }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository

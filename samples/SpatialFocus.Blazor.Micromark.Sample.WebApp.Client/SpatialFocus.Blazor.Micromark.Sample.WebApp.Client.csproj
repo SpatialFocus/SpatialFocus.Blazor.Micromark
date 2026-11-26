@@ -9,8 +9,13 @@
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
 	</ItemGroup>
 
-	<ItemGroup>
+	<ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
 		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark\SpatialFocus.Blazor.Micromark.csproj" />
+	</ItemGroup>
+
+	<!-- The nupkg that the tests' PackageTier packed into .nuget -->
+	<ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
+		<PackageReference Include="SpatialFocus.Blazor.Micromark" VersionOverride="$(MicromarkPackageVersion)" />
 	</ItemGroup>
 
 </Project>

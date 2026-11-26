@@ -54,7 +54,7 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 	[Fact]
 	public async Task TheNupkgHoldsTheSbomOfTheBundleAndAppsDoNotServeIt()
 	{
-		string nupkg = Directory.GetFiles(Path.Combine(Repository.Root, ".nuget"), "SpatialFocus.Blazor.Micromark.*.nupkg").Single();
+		string nupkg = await PackageTier.NupkgAsync("SpatialFocus.Blazor.Micromark");
 
 		await using ZipArchive archive = await ZipFile.OpenReadAsync(nupkg, TestContext.Current.CancellationToken);
 

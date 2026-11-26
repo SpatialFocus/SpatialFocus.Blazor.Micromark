@@ -4,12 +4,15 @@ using System.Text.RegularExpressions;
 
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-// The Web App sample as the tests' build left it, run as a process of its own, since its pages render on its server
+// The Web App sample run as a process of its own, since its pages render on its server
 public abstract partial class WebAppSampleFixture : IAsyncLifetime
 {
 	private Process? process;
 
 	public string BaseUrl { get; private set; } = string.Empty;
+
+	// Development, where the host serves the build's static web assets
+	protected virtual string HostEnvironment => "Development";
 
 	// The sample's --Jint: what the server renders with
 	protected abstract string Jint { get; }
@@ -20,7 +23,7 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 		{
 			if (!this.process.HasExited)
 			{
-				this.process.Kill(entireProcessTree: true);
+				this.process.Kill(true);
 			}
 
 			this.process.Dispose();
@@ -33,13 +36,13 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 
 	public async ValueTask InitializeAsync()
 	{
-		string assembly = Repository.BuiltAssembly("WebAppSampleAssembly");
+		using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromMinutes(10));
+
+		string assembly = await FindAssemblyAsync(cancellationTokenSource.Token);
 
 		ProcessStartInfo startInfo = new("dotnet")
 		{
-			WorkingDirectory = Path.GetDirectoryName(assembly),
-			RedirectStandardOutput = true,
-			RedirectStandardError = true,
+			WorkingDirectory = Path.GetDirectoryName(assembly), RedirectStandardOutput = true, RedirectStandardError = true,
 		};
 
 		startInfo.ArgumentList.Add(assembly);
@@ -48,8 +51,7 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 		startInfo.ArgumentList.Add("--Jint");
 		startInfo.ArgumentList.Add(Jint);
 
-		// Development, where the host serves the build's static web assets
-		startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+		startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = HostEnvironment;
 
 		StringBuilder output = new();
 		TaskCompletionSource<string> listening = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -78,6 +80,10 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 
 		BaseUrl = await listening.Task.WaitAsync(TimeSpan.FromMinutes(1));
 	}
+
+	// The sample's assembly as the tests' build left it
+	protected virtual Task<string> FindAssemblyAsync(CancellationToken cancellationToken) =>
+		Task.FromResult(Repository.BuiltAssembly("WebAppSampleAssembly"));
 
 	[GeneratedRegex(@"Now listening on: (http://\S+)")]
 	private static partial Regex ListeningOn();

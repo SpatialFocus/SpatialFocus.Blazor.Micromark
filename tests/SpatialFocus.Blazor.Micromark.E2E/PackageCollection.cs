@@ -2,7 +2,7 @@
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
 [CollectionDefinition(Name)]
-public sealed class PackageCollection : ICollectionFixture<PackedSampleFixture>
+public sealed class PackageCollection : ICollectionFixture<PackedSampleFixture>, ICollectionFixture<PackedWebAppFixture>
 {
 	public const string Name = "package";
 }
