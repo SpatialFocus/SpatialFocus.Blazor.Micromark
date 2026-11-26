@@ -23,7 +23,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  # The whole solution, the Jint package's unit tests and the tests against the two samples as that build left them
+  # The whole solution, the unit tests and the tests against the two samples as that build left them
   build:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
@@ -42,6 +42,8 @@ jobs:
           global-json-file: global.json
 
       - run: dotnet build
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Tests --no-build --output Detailed
 
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests --no-build --output Detailed
 

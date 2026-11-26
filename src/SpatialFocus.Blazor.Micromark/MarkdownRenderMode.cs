@@ -12,7 +12,8 @@ public enum MarkdownRenderMode
 	Default,
 
 	/// <summary>
-	///     A pass without interactivity: static server rendering, and the prerendering of an interactive component.
+	///     A pass without interactivity, which reaches no browser: static server rendering, and the prerendering of an
+	///     interactive component.
 	/// </summary>
 	Static,
 

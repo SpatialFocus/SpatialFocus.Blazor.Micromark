@@ -29,5 +29,6 @@
 	<Folder Name="/tests/">
 		<Project Path="tests/SpatialFocus.Blazor.Micromark.E2E/SpatialFocus.Blazor.Micromark.E2E.csproj" />
 		<Project Path="tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests.csproj" />
+		<Project Path="tests/SpatialFocus.Blazor.Micromark.Tests/SpatialFocus.Blazor.Micromark.Tests.csproj" />
 	</Folder>
 </Solution>

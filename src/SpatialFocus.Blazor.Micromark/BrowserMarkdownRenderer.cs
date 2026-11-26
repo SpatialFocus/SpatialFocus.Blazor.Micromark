@@ -8,7 +8,8 @@ namespace SpatialFocus.Blazor.Micromark;
 /// </summary>
 /// <remarks>
 ///     On WebAssembly the rendering is synchronous once the package's JavaScript initializer has loaded micromark.
-///     Elsewhere it awaits the browser, which static server rendering and prerendering cannot reach.
+///     Elsewhere it awaits the browser. Static server rendering and prerendering reach none, so a rendering in
+///     <see cref="MarkdownRenderMode.Static" /> returns an empty string.
 /// </remarks>
 /// <param name="js">The JavaScript runtime of the component's scope.</param>
 public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, IAsyncDisposable
@@ -57,6 +58,11 @@ public sealed class BrowserMarkdownRenderer(IJSRuntime js) : IMarkdownRenderer, 
 	{
 		ArgumentNullException.ThrowIfNull(markdown);
 		ObjectDisposedException.ThrowIf(this.disposed, this);
+
+		if (mode == MarkdownRenderMode.Static)
+		{
+			return ValueTask.FromResult(string.Empty);
+		}
 
 		options ??= MarkdownOptions.Default;
 

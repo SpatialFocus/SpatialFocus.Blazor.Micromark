@@ -92,17 +92,7 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 
 		MarkdownRenderMode mode = RendererInfo.IsInteractive ? MarkdownRenderMode.Interactive : MarkdownRenderMode.Static;
 
-		ValueTask<string> rendering;
-
-		try
-		{
-			rendering = Renderer.RenderAsync(value, options, mode, this.cancellation.Token);
-		}
-		catch (InvalidOperationException) when (!RendererInfo.IsInteractive)
-		{
-			// A renderer that needs the browser has none while the page is prerendered
-			return Task.CompletedTask;
-		}
+		ValueTask<string> rendering = Renderer.RenderAsync(value, options, mode, this.cancellation.Token);
 
 		if (rendering.IsCompletedSuccessfully)
 		{
@@ -129,7 +119,9 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 	{
 		this.html = rendered;
 
-		if (key is not null && !RendererInfo.IsInteractive)
+		// An empty result stays here: the browser renderer answers a pass without interactivity with it, and the next pass
+		// has to render
+		if (key is not null && rendered.Length > 0 && !RendererInfo.IsInteractive)
 		{
 			Prerendered.Keep(key, rendered);
 		}
@@ -147,9 +139,6 @@ public sealed partial class Markdown : ComponentBase, IDisposable
 			}
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-		{
-		}
-		catch (InvalidOperationException) when (!RendererInfo.IsInteractive)
 		{
 		}
 	}
