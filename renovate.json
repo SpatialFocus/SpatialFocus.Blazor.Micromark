@@ -2,7 +2,7 @@
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"description": [
 		"Weekly grouped PRs for the tooling, micromark and majors on any day. A person merges them, Renovate neither merges nor publishes.",
-		"micromark and micromark-extension-gfm go into the bundle and commit as fix(deps). Their transitive packages, which the bundle holds too, move with the weekly lock file maintenance. NuGet packages, Vite, TypeScript and the workflow build, test and run the sample and commit as chore(deps).",
+		"micromark and micromark-extension-gfm go into the bundle and commit as fix(deps). Their transitive packages, which the bundle holds too, move with the weekly lock file maintenance. Jint, which the server package depends on, commits as fix(deps) too. The other NuGet packages, Vite, TypeScript and the workflow build, test and run the samples and commit as chore(deps).",
 		"Versions younger than 3 days are not proposed (supply chain), which Renovate also passes to npm for the lock file; vulnerability alerts (OSV) ignore that wait and the schedule."
 	],
 	"extends": ["config:recommended", ":semanticCommits"],
@@ -31,6 +31,14 @@
 			"matchUpdateTypes": ["minor", "patch"],
 			"groupName": "NuGet non-major",
 			"schedule": ["before 6am on monday"]
+		},
+		{
+			"description": "Jint is a dependency of the server package and reaches its consumers: a PR of its own, as fix(deps)",
+			"matchManagers": ["nuget"],
+			"matchPackageNames": ["Jint"],
+			"groupName": "Jint",
+			"semanticCommitType": "fix",
+			"schedule": ["at any time"]
 		},
 		{
 			"description": "micromark and its GFM extension in one PR, since both change the bundle and its notices",

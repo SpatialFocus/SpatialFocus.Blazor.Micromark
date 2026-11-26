@@ -1,13 +1,28 @@
 using SpatialFocus.Blazor.Micromark;
 using SpatialFocus.Blazor.Micromark.Sample.WebApp.Client;
 using SpatialFocus.Blazor.Micromark.Sample.WebApp.Components;
+using SpatialFocus.Blazor.Micromark.Server.Jint;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents().AddInteractiveWebAssemblyComponents();
 
-// For the pages the server renders. The client registers its own
-builder.Services.AddMicromark();
+// The renderer for what the server renders, chosen with --Jint: static, the default, renders the passes without
+// interactivity in Jint, all the interactive ones as well, off leaves every pass to the browser. The client registers its own
+switch (builder.Configuration["Jint"])
+{
+	case "off":
+		builder.Services.AddMicromark();
+		break;
+
+	case "all":
+		builder.Services.AddMicromarkJint(interactive: true);
+		break;
+
+	default:
+		builder.Services.AddMicromarkJint();
+		break;
+}
 
 WebApplication app = builder.Build();
 

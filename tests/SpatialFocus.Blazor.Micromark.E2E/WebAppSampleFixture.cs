@@ -5,11 +5,14 @@ using System.Text.RegularExpressions;
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
 // The Web App sample as the tests' build left it, run as a process of its own, since its pages render on its server
-public sealed partial class WebAppSampleFixture : IAsyncLifetime
+public abstract partial class WebAppSampleFixture : IAsyncLifetime
 {
 	private Process? process;
 
 	public string BaseUrl { get; private set; } = string.Empty;
+
+	// The sample's --Jint: what the server renders with
+	protected abstract string Jint { get; }
 
 	public ValueTask DisposeAsync()
 	{
@@ -22,6 +25,8 @@ public sealed partial class WebAppSampleFixture : IAsyncLifetime
 
 			this.process.Dispose();
 		}
+
+		GC.SuppressFinalize(this);
 
 		return ValueTask.CompletedTask;
 	}
@@ -40,6 +45,8 @@ public sealed partial class WebAppSampleFixture : IAsyncLifetime
 		startInfo.ArgumentList.Add(assembly);
 		startInfo.ArgumentList.Add("--urls");
 		startInfo.ArgumentList.Add("http://127.0.0.1:0");
+		startInfo.ArgumentList.Add("--Jint");
+		startInfo.ArgumentList.Add(Jint);
 
 		// Development, where the host serves the build's static web assets
 		startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";

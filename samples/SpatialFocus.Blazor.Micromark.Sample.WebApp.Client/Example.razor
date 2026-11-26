@@ -3,8 +3,10 @@
 	interactive: <span data-testid="interactive">@RendererInfo.IsInteractive</span>
 </p>
 
-<Markdown Value="@Text" data-testid="html" />
+<textarea data-testid="markdown" rows="6" cols="60" @bind="text" @bind:event="oninput"></textarea>
+
+<Markdown Value="@text" data-testid="html" />
 
 @code {
-	private const string Text = "# Hello *world*\n\n~~gone~~";
+	private string text = "# Hello *world*\n\n~~gone~~";
 }

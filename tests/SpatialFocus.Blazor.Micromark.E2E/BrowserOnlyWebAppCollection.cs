@@ -2,7 +2,7 @@
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
 [CollectionDefinition(Name)]
-public sealed class WebAppCollection : ICollectionFixture<WebAppSampleFixture>
+public sealed class BrowserOnlyWebAppCollection : ICollectionFixture<BrowserOnlyWebAppFixture>
 {
 	public const string Name = "web app";
 }

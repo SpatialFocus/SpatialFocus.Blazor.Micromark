@@ -3,10 +3,10 @@ using Microsoft.Playwright.Xunit.v3;
 
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-// One page of the Web App sample per render mode, each showing the same markdown
-[Collection(WebAppCollection.Name)]
+// One page of the Web App sample per render mode, each showing the same markdown, with the browser as the only renderer
+[Collection(BrowserOnlyWebAppCollection.Name)]
 [Trait("Tier", "Build")]
-public sealed class WebAppTests(WebAppSampleFixture sample) : PageTest
+public sealed class WebAppTests(BrowserOnlyWebAppFixture sample) : PageTest
 {
 	private ILocator Html => Page.GetByTestId("html");
 

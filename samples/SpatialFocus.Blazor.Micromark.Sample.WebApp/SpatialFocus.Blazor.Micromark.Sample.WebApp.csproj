@@ -6,6 +6,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\SpatialFocus.Blazor.Micromark.Sample.WebApp.Client\SpatialFocus.Blazor.Micromark.Sample.WebApp.Client.csproj" />
+		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.Jint\SpatialFocus.Blazor.Micromark.Server.Jint.csproj" />
 	</ItemGroup>
 
 </Project>

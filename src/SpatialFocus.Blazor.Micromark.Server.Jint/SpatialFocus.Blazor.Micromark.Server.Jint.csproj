@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Emptied, since Directory.Build.props' TargetFramework would win over TargetFrameworks -->
+		<TargetFramework />
+		<TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<IsPackable>true</IsPackable>
+		<Description>Renders markdown on the server with micromark in Jint, for static server rendering and prerendering with SpatialFocus.Blazor.Micromark.</Description>
+		<PackageTags>blazor;markdown;micromark;gfm;prerendering</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark</PackageProjectUrl>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<DebugType>embedded</DebugType>
+		<EmbedAllSources>true</EmbedAllSources>
+		<BeforePack>$(BeforePack);IncludeViteServerOutput</BeforePack>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Jint" />
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\SpatialFocus.Blazor.Micromark\SpatialFocus.Blazor.Micromark.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+	</ItemGroup>
+
+	<!-- The library's Vite build writes the server bundle with the browser bundle, from one lock file, so both hold the same
+	     micromark. The bundle goes into the assembly, its notices and its SBOM into the package's root -->
+	<Target Name="IncludeViteServerOutput" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+		<MSBuild Projects="..\SpatialFocus.Blazor.Micromark\SpatialFocus.Blazor.Micromark.csproj" Targets="GetViteServerOutput"
+			RemoveProperties="TargetFramework">
+			<Output TaskParameter="TargetOutputs" ItemName="_ViteServerOutput" />
+		</MSBuild>
+
+		<ItemGroup>
+			<EmbeddedResource Include="@(_ViteServerOutput)" Condition="'%(Extension)' == '.js'" LogicalName="%(Filename)%(Extension)" />
+			<None Include="@(_ViteServerOutput)" Condition="'%(Extension)' != '.js'" Pack="true" PackagePath="\" />
+		</ItemGroup>
+	</Target>
+
+</Project>

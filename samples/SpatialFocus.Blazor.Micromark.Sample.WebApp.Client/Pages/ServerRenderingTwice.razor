@@ -1,0 +1,14 @@
+@page "/server/twice"
+@rendermode InteractiveServer
+
+<PageTitle>Interactive Server, the same text twice</PageTitle>
+
+<p>Renderer: <span data-testid="renderer">@RendererInfo.Name</span></p>
+
+<Markdown Value="@Text" data-testid="first" />
+
+<Markdown Value="@Text" data-testid="second" />
+
+@code {
+	private const string Text = "# Hello *world*\n\n~~gone~~";
+}
