@@ -1,6 +1,6 @@
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-// What the package tests share: both libraries packed as nupkgs once per run, and a sample published against them
+// What the package tests share: the libraries packed as nupkgs once per run, and a sample published against them
 internal static class PackageTier
 {
 	private static readonly Lazy<Task<string>> Packed = new(PackAsync);
@@ -83,7 +83,7 @@ internal static class PackageTier
 		return publish;
 	}
 
-	// Returns the version both nupkgs carry
+	// Returns the version the nupkgs carry
 	private static async Task<string> PackAsync()
 	{
 		using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromMinutes(10));
@@ -95,7 +95,12 @@ internal static class PackageTier
 			File.Delete(package);
 		}
 
-		foreach (string id in (string[])["spatialfocus.blazor.micromark", "spatialfocus.blazor.micromark.server.jint",])
+		string[] extracted =
+		[
+			"spatialfocus.blazor.micromark", "spatialfocus.blazor.micromark.server.jint", "spatialfocus.blazor.micromark.server.v8",
+		];
+
+		foreach (string id in extracted)
 		{
 			if (Directory.Exists(Path.Combine(Packages, id)))
 			{
@@ -106,7 +111,7 @@ internal static class PackageTier
 		// A version of its own per run, so no restore answers from an earlier run's package
 		string version = FormattableString.Invariant($"0.0.0-local.{DateTimeOffset.UtcNow:yyyyMMddHHmmss}");
 
-		foreach (string library in (string[])[Repository.Library, Repository.JintLibrary,])
+		foreach (string library in (string[])[Repository.Library, Repository.JintLibrary, Repository.V8Library,])
 		{
 			await DotNet.RunAsync(
 				Repository.Root,

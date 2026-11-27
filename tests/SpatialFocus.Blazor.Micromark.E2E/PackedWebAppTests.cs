@@ -5,7 +5,7 @@ using Microsoft.Playwright.Xunit.v3;
 
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-// The Web App sample published against both nupkgs: Jint and its bundle from the server package, the browser's from the library
+// The Web App sample published against the nupkgs: Jint and its bundle from its server package, the browser's from the library
 [Collection(PackageCollection.Name)]
 [Trait("Tier", "Package")]
 public sealed class PackedWebAppTests(PackedWebAppFixture sample) : PageTest

@@ -11,11 +11,14 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 
 	public string BaseUrl { get; private set; } = string.Empty;
 
+	// The sample's --Engine: jint or v8
+	protected virtual string Engine => "jint";
+
 	// Development, where the host serves the build's static web assets
 	protected virtual string HostEnvironment => "Development";
 
-	// The sample's --Jint: what the server renders with
-	protected abstract string Jint { get; }
+	// The sample's --Server: the passes the server renders
+	protected abstract string Server { get; }
 
 	public ValueTask DisposeAsync()
 	{
@@ -48,8 +51,10 @@ public abstract partial class WebAppSampleFixture : IAsyncLifetime
 		startInfo.ArgumentList.Add(assembly);
 		startInfo.ArgumentList.Add("--urls");
 		startInfo.ArgumentList.Add("http://127.0.0.1:0");
-		startInfo.ArgumentList.Add("--Jint");
-		startInfo.ArgumentList.Add(Jint);
+		startInfo.ArgumentList.Add("--Server");
+		startInfo.ArgumentList.Add(Server);
+		startInfo.ArgumentList.Add("--Engine");
+		startInfo.ArgumentList.Add(Engine);
 
 		startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = HostEnvironment;
 

@@ -1,0 +1,32 @@
+@page "/large/{Kind}/{Kilobytes:int}"
+
+<PageTitle>A text of a size of your own</PageTitle>
+
+<Markdown Value="@text" data-testid="html" />
+
+@code {
+	private string text = string.Empty;
+
+	[Parameter]
+	public int Kilobytes { get; set; }
+
+	[Parameter]
+	public string Kind { get; set; } = string.Empty;
+
+	// Tables, reference links and prose take memory with their size, list items nested in one line quadratic time
+	protected override void OnParametersSet()
+	{
+		int length = Kilobytes * 1024;
+
+		text = Kind switch
+		{
+			"table" => "| a | b | c |\n|---|---|---|\n" + string.Concat(Enumerable.Repeat("| one | *two* | `three` |\n", length / 25)),
+			"links" => string.Concat(Enumerable.Range(0, length / 40).Select(i => $"[a{i}][r{i}] ")) + "\n\n" +
+				string.Concat(Enumerable.Range(0, length / 40).Select(i => $"[r{i}]: https://example.com/{i}\n")),
+			"list" => string.Concat(Enumerable.Repeat("- ", length / 2)) + "a",
+			_ => string.Concat(
+				Enumerable.Range(0, length / 110).Select(i =>
+					$"## Heading {i}\n\nSome *text* with a [link](https://example.com/{i}) and `code`, and **more** words.\n\n- item\n\n")),
+		};
+	}
+}

@@ -10,11 +10,13 @@
 
 	<ItemGroup Condition="'$(UsePackedPackage)' != 'true'">
 		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.Jint\SpatialFocus.Blazor.Micromark.Server.Jint.csproj" />
+		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.V8\SpatialFocus.Blazor.Micromark.Server.V8.csproj" />
 	</ItemGroup>
 
-	<!-- The nupkg that the tests' PackageTier packed into .nuget, which brings the library's along -->
+	<!-- The nupkgs that the tests' PackageTier packed into .nuget, which bring the library's along -->
 	<ItemGroup Condition="'$(UsePackedPackage)' == 'true'">
 		<PackageReference Include="SpatialFocus.Blazor.Micromark.Server.Jint" VersionOverride="$(MicromarkPackageVersion)" />
+		<PackageReference Include="SpatialFocus.Blazor.Micromark.Server.V8" VersionOverride="$(MicromarkPackageVersion)" />
 	</ItemGroup>
 
 </Project>

@@ -14,6 +14,9 @@ internal static class Repository
 	public static string Sample =>
 		Path.Combine(Root, "samples", "SpatialFocus.Blazor.Micromark.Sample", "SpatialFocus.Blazor.Micromark.Sample.csproj");
 
+	public static string V8Library =>
+		Path.Combine(Root, "src", "SpatialFocus.Blazor.Micromark.Server.V8", "SpatialFocus.Blazor.Micromark.Server.V8.csproj");
+
 	public static string WebAppSample =>
 		Path.Combine(Root, "samples", "SpatialFocus.Blazor.Micromark.Sample.WebApp", "SpatialFocus.Blazor.Micromark.Sample.WebApp.csproj");
 
