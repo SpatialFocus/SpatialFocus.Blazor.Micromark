@@ -1,0 +1,20 @@
+@page "/server/differs/{Kind}"
+@rendermode InteractiveServer
+
+<PageTitle>Interactive Server, another rendering when interactive</PageTitle>
+
+<p>Renderer: <span data-testid="renderer">@RendererInfo.Name</span></p>
+
+<Markdown Value="@Text" Options="@Options" data-testid="html" />
+
+@code {
+	[Parameter]
+	public string Kind { get; set; } = string.Empty;
+
+	// The same text without GFM once interactive
+	private MarkdownOptions? Options => Kind == "options" && RendererInfo.IsInteractive ? new MarkdownOptions { Gfm = false } : null;
+
+	// Another text once interactive
+	private string Text =>
+		Kind == "options" ? "~~gone~~" : RendererInfo.IsInteractive ? "# Interactive" : "# Prerendered";
+}

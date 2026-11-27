@@ -74,7 +74,9 @@ public sealed class PackedWebAppTests(PackedWebAppFixture sample) : PageTest
 
 			// The library in the version packed with it
 			Assert.Contains(
-				document.Descendants().Where(x => x.Name.LocalName == "group" && (string?)x.Attribute("targetFramework") == framework).Elements(),
+				document.Descendants()
+					.Where(x => x.Name.LocalName == "group" && (string?)x.Attribute("targetFramework") == framework)
+					.Elements(),
 				x => $"{(string?)x.Attribute("id")}.{(string?)x.Attribute("version")}" == library);
 		}
 	}

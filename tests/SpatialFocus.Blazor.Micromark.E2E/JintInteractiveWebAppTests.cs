@@ -13,6 +13,18 @@ public sealed class JintInteractiveWebAppTests(JintInteractiveWebAppFixture samp
 	private ILocator Renderer => Page.GetByTestId("renderer");
 
 	[Fact]
+	public async Task AnotherTextInTheInteractivePassIsRenderedOnTheServer()
+	{
+		await Page.AddInitScriptAsync(LostContent.Record);
+		await Page.GotoAsync(Url("server/differs/text"));
+
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("h1")).ToHaveTextAsync("Interactive");
+
+		Assert.False(await Page.EvaluateAsync<bool>(LostContent.Recorded));
+	}
+
+	[Fact]
 	public async Task ChangedMarkdownIsRenderedOnTheServer()
 	{
 		List<string> bundleRequests = [];

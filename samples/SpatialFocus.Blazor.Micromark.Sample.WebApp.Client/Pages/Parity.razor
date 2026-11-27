@@ -1,0 +1,25 @@
+@page "/parity"
+
+<PageTitle>The server's HTML for a text of your own</PageTitle>
+
+@* The rule marks where the component's HTML ends in the response *@
+<Markdown Value="@Markdown" Options="@options" data-testid="html" /><hr data-testid="end" />
+
+@code {
+	private MarkdownOptions options = MarkdownOptions.Default;
+
+	[SupplyParameterFromQuery]
+	public bool Gfm { get; set; } = true;
+
+	[SupplyParameterFromQuery]
+	public bool Html { get; set; }
+
+	[SupplyParameterFromQuery]
+	public string? Markdown { get; set; }
+
+	[SupplyParameterFromQuery]
+	public bool Protocol { get; set; }
+
+	protected override void OnParametersSet() =>
+		options = new MarkdownOptions { Gfm = Gfm, AllowDangerousHtml = Html, AllowDangerousProtocol = Protocol };
+}

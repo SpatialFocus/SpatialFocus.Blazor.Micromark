@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
 
@@ -6,13 +7,26 @@ namespace SpatialFocus.Blazor.Micromark.E2E;
 // The Web App sample as AddMicromarkJint sets it up: Jint renders the passes without interactivity, the browser the others
 [Collection(JintWebAppCollection.Name)]
 [Trait("Tier", "Build")]
-public sealed class JintWebAppTests(JintWebAppFixture sample) : PageTest
+public sealed partial class JintWebAppTests(JintWebAppFixture sample) : PageTest
 {
 	private const string Rendered = "<h1>Hello <em>world</em></h1>\n<p><del>gone</del></p>";
 
 	private ILocator Html => Page.GetByTestId("html");
 
 	private ILocator Renderer => Page.GetByTestId("renderer");
+
+	[Fact]
+	public async Task AnotherTextInTheInteractivePassIsRenderedAgain()
+	{
+		IAPIResponse response = await Page.APIRequest.GetAsync(Url("server/differs/text"));
+
+		Assert.Contains("<h1>Prerendered</h1>", await response.TextAsync(), StringComparison.Ordinal);
+
+		await Page.GotoAsync(Url("server/differs/text"));
+
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("h1")).ToHaveTextAsync("Interactive");
+	}
 
 	[Fact]
 	public async Task ChangedMarkdownIsRenderedByTheBrowserAfterTheHandOver()
@@ -54,6 +68,45 @@ public sealed class JintWebAppTests(JintWebAppFixture sample) : PageTest
 		await Expect(Html.Locator("h1 em")).ToHaveTextAsync("world");
 
 		Assert.False(await Page.EvaluateAsync<bool>(LostContent.Recorded));
+	}
+
+	// Markdown that leans on the engine's regular expressions and Unicode strings: GFM's constructs, letters outside ASCII,
+	// character references, raw HTML and URLs, by default and allowed
+	[Theory]
+	[InlineData("| a | b |\n| - | :-: |\n| 1 | 2 |", true, false, false)]
+	[InlineData("- [x] done\n- [ ] open\n\n~~gone~~ www.example.com", true, false, false)]
+	[InlineData("- [x] done\n- [ ] open\n\n~~gone~~ www.example.com", false, false, false)]
+	[InlineData("Text[^1] and more[^note].\n\n[^1]: First\n[^note]: Second", true, false, false)]
+	[InlineData("# Gr\u00FC\u00DFe \u4F60\u597D \uD83C\uDF89\n\n*\u00E9mphasis* \u2014 \u201Cquotes\u201D", true, false, false)]
+	[InlineData("&copy; &amp; &#35; &#x1F600; &notanentity; < > \" '", true, false, false)]
+	[InlineData("<script>alert(1)</script>\n\n<b>bold</b> and <span onclick=\"x()\">inline</span>", true, false, false)]
+	[InlineData("<div class=\"box\"><b>bold</b></div>\n\ntext <span>inline</span>\n\n<!-- comment -->", true, true, false)]
+	[InlineData("[x](javascript:alert(1)) ![y](data:text/html,hi) <vbscript:x> [z](HTTPS://example.com/)", true, false, false)]
+	[InlineData("[x](javascript:alert(1)) ![y](data:text/html,hi) <vbscript:x> [z](HTTPS://example.com/)", true, false, true)]
+	[InlineData("[a](<https://example.com/\u00E4 b?q=1&r=2> \"title & more\")", true, false, false)]
+	[InlineData("```html\n<p>&amp;</p>\n```\n\n    indented <code>", true, false, false)]
+	public async Task JintAndTheBrowsersBundleRenderTheSameHtml(string markdown, bool gfm, bool html, bool protocol)
+	{
+		string query = $"parity?markdown={Uri.EscapeDataString(markdown)}&gfm={gfm}&html={html}&protocol={protocol}";
+
+		// The response's text, since a browser would parse the HTML and write it back in its own form
+		string response = await (await Page.APIRequest.GetAsync(Url(query))).TextAsync();
+
+		Match jint = ParityHtml().Match(response);
+
+		Assert.True(jint.Success);
+
+		await Page.GotoAsync(Url(string.Empty));
+
+		string browser = await Page.EvaluateAsync<string>(
+			"""
+			async ([path, markdown, gfm, html, protocol]) =>
+				(await import(new URL(path, document.baseURI).href)).render(markdown, gfm, html, protocol)
+			""",
+			new object[] { "_content/SpatialFocus.Blazor.Micromark/micromark.js", markdown, gfm, html, protocol, });
+
+		Assert.NotEmpty(browser);
+		Assert.Equal(browser, jint.Groups[1].Value);
 	}
 
 	[Fact]
@@ -99,6 +152,20 @@ public sealed class JintWebAppTests(JintWebAppFixture sample) : PageTest
 		Assert.Empty(bundleRequests);
 	}
 
+	[Fact]
+	public async Task OtherOptionsInTheInteractivePassAreRenderedAgain()
+	{
+		IAPIResponse response = await Page.APIRequest.GetAsync(Url("server/differs/options"));
+
+		Assert.Contains("<p><del>gone</del></p>", await response.TextAsync(), StringComparison.Ordinal);
+
+		await Page.GotoAsync(Url("server/differs/options"));
+
+		await Expect(Renderer).ToHaveTextAsync("Server");
+		await Expect(Html.Locator("p")).ToHaveTextAsync("~~gone~~");
+		await Expect(Html.Locator("del")).ToHaveCountAsync(0);
+	}
+
 	[Theory]
 	[InlineData("server", "Server")]
 	[InlineData("webassembly", "WebAssembly")]
@@ -141,6 +208,10 @@ public sealed class JintWebAppTests(JintWebAppFixture sample) : PageTest
 
 		Assert.Contains(Rendered, await response.TextAsync(), StringComparison.Ordinal);
 	}
+
+	// The parity page's HTML between the component's element and the rule after it
+	[GeneratedRegex(@"data-testid=""html"">(.*)</div>\s*<hr data-testid=""end""", RegexOptions.Singleline)]
+	private static partial Regex ParityHtml();
 
 	// Without the comment Blazor puts before markup it tracks
 	private async Task<string> InnerHtmlAsync() =>

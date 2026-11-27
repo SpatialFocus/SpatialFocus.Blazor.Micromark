@@ -7,12 +7,16 @@
 <p>The same markdown in each render mode:</p>
 
 <ul>
-	<li><a href="static">Static server rendering</a></li>
+	<li>
+		<a href="static">Static server rendering</a>,
+		<a href="parity?markdown=%23%20Hello%20*world*">with a text from the query string</a>
+	</li>
 	<li>
 		<a href="server">Interactive Server</a>, <a href="server/no-prerendering">without prerendering</a>,
 		<a href="server/twice">the same text twice</a>,
 		<a href="server/long/repetitive">a long text that is handed over</a>,
-		<a href="server/long/varied">one too large for the hand-over</a>
+		<a href="server/long/varied">one too large for the hand-over</a>,
+		<a href="server/differs/text">another text once interactive</a>, <a href="server/differs/options">other options</a>
 	</li>
 	<li><a href="webassembly">Interactive WebAssembly</a>, <a href="webassembly/no-prerendering">without prerendering</a></li>
 	<li><a href="auto">Interactive Auto</a>, <a href="auto/no-prerendering">without prerendering</a></li>
