@@ -32,25 +32,27 @@ public sealed class JintMarkdownRenderer : IMarkdownRenderer, IDisposable
 	private bool disposed;
 
 	/// <summary>
-	///     Initializes a new instance of the <see cref="JintMarkdownRenderer" /> class, which gives a rendering five seconds.
+	///     Initializes a new instance of the <see cref="JintMarkdownRenderer" /> class with the default limits.
 	/// </summary>
 	public JintMarkdownRenderer()
-		: this(TimeSpan.FromSeconds(5))
+		: this(new JintMarkdownRendererOptions())
 	{
 	}
 
 	/// <summary>
 	///     Initializes a new instance of the <see cref="JintMarkdownRenderer" /> class.
 	/// </summary>
-	/// <param name="timeout">The time a rendering may take, <see cref="Timeout.InfiniteTimeSpan" /> for no limit.</param>
-	public JintMarkdownRenderer(TimeSpan timeout)
+	/// <param name="options">The limits.</param>
+	public JintMarkdownRenderer(JintMarkdownRendererOptions options)
 	{
-		if (timeout != Timeout.InfiniteTimeSpan)
+		ArgumentNullException.ThrowIfNull(options);
+
+		if (options.Timeout != Timeout.InfiniteTimeSpan)
 		{
-			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(timeout, TimeSpan.Zero);
+			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(options.Timeout, TimeSpan.Zero);
 		}
 
-		this.timeout = timeout;
+		this.timeout = options.Timeout;
 	}
 
 	/// <inheritdoc />

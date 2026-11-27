@@ -21,8 +21,8 @@ public sealed class ServiceCollectionExtensionsTests
 		ServiceCollection services = new();
 
 		// A millisecond, which ends the rendering of the nested list items below
-		services.AddMicromarkJint(true, TimeSpan.FromMilliseconds(1));
-		services.AddMicromarkJint(true, Timeout.InfiniteTimeSpan);
+		services.AddMicromarkJint(true, options => options.Timeout = TimeSpan.FromMilliseconds(1));
+		services.AddMicromarkJint(true, options => options.Timeout = Timeout.InfiniteTimeSpan);
 
 		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 

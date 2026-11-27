@@ -11,7 +11,7 @@ public sealed class JintMarkdownRendererTests
 	[Fact]
 	public async Task ACancelledTokenStopsTheRendering()
 	{
-		using JintMarkdownRenderer renderer = new(Timeout.InfiniteTimeSpan);
+		using JintMarkdownRenderer renderer = new(new JintMarkdownRendererOptions { Timeout = Timeout.InfiniteTimeSpan });
 		using CancellationTokenSource cancellation = new(TimeSpan.FromMilliseconds(100));
 
 		OperationCanceledException exception = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
@@ -23,7 +23,7 @@ public sealed class JintMarkdownRendererTests
 	[Fact]
 	public async Task ARenderingBeyondTheTimeoutIsStopped()
 	{
-		using JintMarkdownRenderer renderer = new(TimeSpan.FromMilliseconds(100));
+		using JintMarkdownRenderer renderer = new(new JintMarkdownRendererOptions { Timeout = TimeSpan.FromMilliseconds(100) });
 
 		await Assert.ThrowsAsync<TimeoutException>(async () => await renderer.RenderAsync(
 			Slow,
@@ -34,13 +34,14 @@ public sealed class JintMarkdownRendererTests
 	[InlineData(0)]
 	[InlineData(-2)]
 	public void ATimeoutWithoutTimeIsRejected(int seconds) =>
-		Assert.Throws<ArgumentOutOfRangeException>(() => new JintMarkdownRenderer(TimeSpan.FromSeconds(seconds)));
+		Assert.Throws<ArgumentOutOfRangeException>(() => new JintMarkdownRenderer(
+			new JintMarkdownRendererOptions { Timeout = TimeSpan.FromSeconds(seconds) }));
 
 	[Fact]
 	public async Task RenderingsAtTheSameTimeGiveTheSameHtml()
 	{
 		// Without a limit: renderings beside each other wait for one garbage collector and take a multiple of their time
-		using JintMarkdownRenderer renderer = new(Timeout.InfiniteTimeSpan);
+		using JintMarkdownRenderer renderer = new(new JintMarkdownRendererOptions { Timeout = Timeout.InfiniteTimeSpan });
 
 		string expected = await renderer.RenderAsync(Lasting, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -53,7 +54,7 @@ public sealed class JintMarkdownRendererTests
 	[Fact]
 	public async Task TheRendererRendersAfterAStoppedRendering()
 	{
-		using JintMarkdownRenderer renderer = new(TimeSpan.FromSeconds(1));
+		using JintMarkdownRenderer renderer = new(new JintMarkdownRendererOptions { Timeout = TimeSpan.FromSeconds(1) });
 
 		await Assert.ThrowsAsync<TimeoutException>(async () => await renderer.RenderAsync(
 			Slow,

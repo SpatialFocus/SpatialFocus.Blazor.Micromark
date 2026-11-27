@@ -113,8 +113,8 @@ as well, without the trip to the browser.
 > a faster engine such as V8 there.
 >
 > micromark takes quadratic time for some texts, which matters where users write the markdown. A rendering in Jint
-> therefore ends with a `TimeoutException` after five seconds, and the `timeout` of `AddMicromarkJint` sets another
-> limit.
+> therefore ends with a `TimeoutException` after five seconds, and `AddMicromarkJint` takes another limit:
+> `AddMicromarkJint(configure: options => options.Timeout = TimeSpan.FromSeconds(1))`.
 
 `JintMarkdownRenderer` and `BrowserMarkdownRenderer` are public, so an `IMarkdownRenderer` of your own can wrap them.
 Registered after `AddMicromarkJint()`, it replaces the package's.
