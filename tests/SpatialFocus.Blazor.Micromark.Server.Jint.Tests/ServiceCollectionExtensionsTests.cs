@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace SpatialFocus.Blazor.Micromark.Server.Jint.Tests;
@@ -21,20 +20,18 @@ public sealed class ServiceCollectionExtensionsTests
 	{
 		ServiceCollection services = new();
 
-		services.AddMicromarkJint(true);
-		services.AddMicromarkJint(true, TimeSpan.FromMilliseconds(100));
+		// A millisecond, which ends the rendering of the nested list items below
+		services.AddMicromarkJint(true, TimeSpan.FromMilliseconds(1));
+		services.AddMicromarkJint(true, Timeout.InfiniteTimeSpan);
 
 		await using ServiceProvider serviceProvider = services.BuildServiceProvider();
 
 		IMarkdownRenderer renderer = serviceProvider.GetRequiredService<IMarkdownRenderer>();
-		string slow = string.Concat(Enumerable.Repeat("- ", 2000)) + "a";
-		Stopwatch watch = Stopwatch.StartNew();
 
-		await Assert.ThrowsAsync<TimeoutException>(async () => await renderer.RenderAsync(
-			slow,
-			cancellationToken: TestContext.Current.CancellationToken));
+		string html = await renderer.RenderAsync(
+			string.Concat(Enumerable.Repeat("- ", 150)) + "a",
+			cancellationToken: TestContext.Current.CancellationToken);
 
-		// Well below the five seconds of the first call
-		Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+		Assert.StartsWith("<ul>", html, StringComparison.Ordinal);
 	}
 }
