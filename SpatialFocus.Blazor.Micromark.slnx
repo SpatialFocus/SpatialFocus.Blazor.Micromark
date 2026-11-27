@@ -16,6 +16,7 @@
 		<File Path="SpatialFocus.Blazor.Micromark.sln.DotSettings" />
 		<File Path="stylecop.json" />
 		<File Path="Vite.targets" />
+		<File Path="ViteServerBundle.targets" />
 	</Folder>
 	<Folder Name="/samples/">
 		<Project Path="samples/SpatialFocus.Blazor.Micromark.Sample/SpatialFocus.Blazor.Micromark.Sample.csproj" />
@@ -25,10 +26,13 @@
 	<Folder Name="/src/">
 		<Project Path="src/SpatialFocus.Blazor.Micromark/SpatialFocus.Blazor.Micromark.csproj" />
 		<Project Path="src/SpatialFocus.Blazor.Micromark.Server.Jint/SpatialFocus.Blazor.Micromark.Server.Jint.csproj" />
+		<Project Path="src/SpatialFocus.Blazor.Micromark.Server.V8/SpatialFocus.Blazor.Micromark.Server.V8.csproj" />
 	</Folder>
 	<Folder Name="/tests/">
 		<Project Path="tests/SpatialFocus.Blazor.Micromark.E2E/SpatialFocus.Blazor.Micromark.E2E.csproj" />
 		<Project Path="tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests.csproj" />
+		<Project Path="tests/SpatialFocus.Blazor.Micromark.Server.V8.Tests/SpatialFocus.Blazor.Micromark.Server.V8.Tests.csproj" />
+		<Project Path="tests/SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering/SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering.csproj" />
 		<Project Path="tests/SpatialFocus.Blazor.Micromark.Tests/SpatialFocus.Blazor.Micromark.Tests.csproj" />
 	</Folder>
 </Solution>

@@ -52,7 +52,7 @@
 		<None Include="$(ViteOutDir)sbom\micromark.cdx.json" Pack="true" PackagePath="\" Visible="false" />
 	</ItemGroup>
 
-	<!-- The server bundle with its notices and SBOM, for SpatialFocus.Blazor.Micromark.Server.Jint, which ships them -->
+	<!-- The server bundle with its notices and SBOM, for the server packages, which ship them -->
 	<Target Name="GetViteServerOutput" DependsOnTargets="BuildViteBundle" Returns="@(_ViteServerOutput)">
 		<ItemGroup>
 			<_ViteServerOutput Include="$(ViteOutDir)server\**\*" />

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.V8\SpatialFocus.Blazor.Micromark.Server.V8.csproj" />
+	</ItemGroup>
+
+</Project>

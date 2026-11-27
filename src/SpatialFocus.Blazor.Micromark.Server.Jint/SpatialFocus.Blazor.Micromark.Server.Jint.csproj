@@ -16,7 +16,6 @@
 		<EnablePackageValidation>true</EnablePackageValidation>
 		<DebugType>embedded</DebugType>
 		<EmbedAllSources>true</EmbedAllSources>
-		<BeforePack>$(BeforePack);IncludeViteServerOutput</BeforePack>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -34,18 +33,6 @@
 		<None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
 	</ItemGroup>
 
-	<!-- The library's Vite build writes the server bundle with the browser bundle, from one lock file, so both hold the same
-	     micromark. The bundle goes into the assembly, its notices and its SBOM into the package's root -->
-	<Target Name="IncludeViteServerOutput" BeforeTargets="BeforeBuild" Condition="'$(DesignTimeBuild)' != 'true'">
-		<MSBuild Projects="..\SpatialFocus.Blazor.Micromark\SpatialFocus.Blazor.Micromark.csproj" Targets="GetViteServerOutput"
-			RemoveProperties="TargetFramework">
-			<Output TaskParameter="TargetOutputs" ItemName="_ViteServerOutput" />
-		</MSBuild>
-
-		<ItemGroup>
-			<EmbeddedResource Include="@(_ViteServerOutput)" Condition="'%(Extension)' == '.js'" LogicalName="%(Filename)%(Extension)" />
-			<None Include="@(_ViteServerOutput)" Condition="'%(Extension)' != '.js'" Pack="true" PackagePath="\" />
-		</ItemGroup>
-	</Target>
+	<Import Project="..\..\ViteServerBundle.targets" />
 
 </Project>

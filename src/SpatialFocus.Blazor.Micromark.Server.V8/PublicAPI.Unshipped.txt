@@ -1,0 +1,16 @@
+#nullable enable
+SpatialFocus.Blazor.Micromark.Server.V8.ServiceCollectionExtensions
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRenderer
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRenderer.Dispose() -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRenderer.RenderAsync(string! markdown, SpatialFocus.Blazor.Micromark.MarkdownOptions? options = null, SpatialFocus.Blazor.Micromark.MarkdownRenderMode mode = SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRenderer.V8MarkdownRenderer() -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRenderer.V8MarkdownRenderer(SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions! options) -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.MaximumConcurrentRenderings.get -> int
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.MaximumConcurrentRenderings.set -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.MaximumHeapSize.get -> long
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.MaximumHeapSize.set -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.Timeout.get -> System.TimeSpan
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.Timeout.set -> void
+SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions.V8MarkdownRendererOptions() -> void
+static SpatialFocus.Blazor.Micromark.Server.V8.ServiceCollectionExtensions.AddMicromarkV8(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, bool interactive = false, System.Action<SpatialFocus.Blazor.Micromark.Server.V8.V8MarkdownRendererOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

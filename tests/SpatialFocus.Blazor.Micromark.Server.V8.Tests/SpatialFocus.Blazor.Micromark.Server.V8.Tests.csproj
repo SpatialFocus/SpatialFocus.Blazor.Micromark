@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="xunit.v3" />
+		<PackageReference Include="xunit.runner.visualstudio">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.V8\SpatialFocus.Blazor.Micromark.Server.V8.csproj" />
+		<!-- The process HeapSizeTests starts, which lands beside the tests -->
+		<ProjectReference Include="..\SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering\SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+	</ItemGroup>
+
+</Project>

@@ -10,7 +10,7 @@ if (!outDir) {
 }
 
 // Two builds from the same sources and lock file: vite build for the browser, vite build --ssr for a JavaScript engine
-// on the server, which SpatialFocus.Blazor.Micromark.Server.Jint embeds. The second writes below the first's folder
+// on the server, which the server packages embed. The second writes below the first's folder
 export default defineConfig(({ isSsrBuild }) => ({
 	// The npm packages in each bundle as a CycloneDX SBOM, which the bundle's package packs. No root component, since
 	// package.json names none, and no timestamp, so the same sources give the same file
