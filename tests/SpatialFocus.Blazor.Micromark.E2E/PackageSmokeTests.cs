@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
 
@@ -14,6 +15,49 @@ public sealed class PackageSmokeTests(PackedSampleFixture sample) : PageTest
 	private const string NoticesPath = "_content/SpatialFocus.Blazor.Micromark/THIRD-PARTY-NOTICES.txt";
 
 	private const string SbomPath = "_content/SpatialFocus.Blazor.Micromark/sbom/micromark.cdx.json";
+
+	[Theory]
+	[InlineData("SpatialFocus.Blazor.Micromark.Server.Jint", "Jint")]
+	[InlineData(
+		"SpatialFocus.Blazor.Micromark.Server.V8",
+		"Microsoft.ClearScript.V8",
+		"Microsoft.ClearScript.V8.Native.linux-x64",
+		"Microsoft.ClearScript.V8.Native.win-x64")]
+	public async Task AServerNupkgHoldsBothFrameworksItsNoticesItsSbomAndItsEngine(string package, params string[] engine)
+	{
+		string nupkg = await PackageTier.NupkgAsync(package);
+		string library = Path.GetFileNameWithoutExtension(await PackageTier.NupkgAsync("SpatialFocus.Blazor.Micromark"));
+
+		await using ZipArchive archive = await ZipFile.OpenReadAsync(nupkg, TestContext.Current.CancellationToken);
+
+		Assert.NotNull(archive.GetEntry("THIRD-PARTY-NOTICES.txt"));
+		Assert.NotNull(archive.GetEntry("micromark.server.cdx.json"));
+
+		ZipArchiveEntry? nuspec = archive.GetEntry($"{package}.nuspec");
+
+		Assert.NotNull(nuspec);
+
+		await using Stream stream = await nuspec.OpenAsync(TestContext.Current.CancellationToken);
+
+		XDocument document = await XDocument.LoadAsync(stream, LoadOptions.None, TestContext.Current.CancellationToken);
+
+		foreach (string framework in (string[])["net10.0", "net11.0",])
+		{
+			Assert.NotNull(archive.GetEntry($"lib/{framework}/{package}.dll"));
+
+			XElement[] dependencies =
+			[
+				.. document.Descendants()
+					.Where(x => x.Name.LocalName == "group" && (string?)x.Attribute("targetFramework") == framework)
+					.Elements(),
+			];
+
+			// The library in the version packed with it
+			Assert.Contains(dependencies, x => $"{(string?)x.Attribute("id")}.{(string?)x.Attribute("version")}" == library);
+
+			Assert.All(engine, id => Assert.Contains(dependencies, x => (string?)x.Attribute("id") == id));
+		}
+	}
 
 	[Fact]
 	public async Task TheBundleFromTheNupkgRendersInThePublishedApp()

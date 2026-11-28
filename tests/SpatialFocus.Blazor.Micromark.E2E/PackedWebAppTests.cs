@@ -1,17 +1,12 @@
-using System.IO.Compression;
-using System.Xml.Linq;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit.v3;
 
 namespace SpatialFocus.Blazor.Micromark.E2E;
 
-// The Web App sample published against the nupkgs: Jint and its bundle from its server package, the browser's from the library
-[Collection(PackageCollection.Name)]
-[Trait("Tier", "Package")]
-public sealed class PackedWebAppTests(PackedWebAppFixture sample) : PageTest
+// The Web App sample published against the nupkgs: the engine and its bundle from a server package, the browser's from the
+// library. A class per engine runs these
+public abstract class PackedWebAppTests(PackedWebAppFixture sample) : PageTest
 {
-	private const string JintPackage = "SpatialFocus.Blazor.Micromark.Server.Jint";
-
 	private const string Rendered = "<h1>Hello <em>world</em></h1>\n<p><del>gone</del></p>";
 
 	private ILocator Html => Page.GetByTestId("html");
@@ -47,38 +42,6 @@ public sealed class PackedWebAppTests(PackedWebAppFixture sample) : PageTest
 
 		Assert.False(await Page.EvaluateAsync<bool>(LostContent.Recorded));
 		Assert.Empty(bundleRequests);
-	}
-
-	[Fact]
-	public async Task TheJintNupkgHoldsBothFrameworksItsNoticesAndItsSbom()
-	{
-		string nupkg = await PackageTier.NupkgAsync(JintPackage);
-		string library = Path.GetFileNameWithoutExtension(await PackageTier.NupkgAsync("SpatialFocus.Blazor.Micromark"));
-
-		await using ZipArchive archive = await ZipFile.OpenReadAsync(nupkg, TestContext.Current.CancellationToken);
-
-		Assert.NotNull(archive.GetEntry("THIRD-PARTY-NOTICES.txt"));
-		Assert.NotNull(archive.GetEntry("micromark.server.cdx.json"));
-
-		ZipArchiveEntry? nuspec = archive.GetEntry($"{JintPackage}.nuspec");
-
-		Assert.NotNull(nuspec);
-
-		await using Stream stream = await nuspec.OpenAsync(TestContext.Current.CancellationToken);
-
-		XDocument document = await XDocument.LoadAsync(stream, LoadOptions.None, TestContext.Current.CancellationToken);
-
-		foreach (string framework in (string[])["net10.0", "net11.0",])
-		{
-			Assert.NotNull(archive.GetEntry($"lib/{framework}/{JintPackage}.dll"));
-
-			// The library in the version packed with it
-			Assert.Contains(
-				document.Descendants()
-					.Where(x => x.Name.LocalName == "group" && (string?)x.Attribute("targetFramework") == framework)
-					.Elements(),
-				x => $"{(string?)x.Attribute("id")}.{(string?)x.Attribute("version")}" == library);
-		}
 	}
 
 	[Fact]

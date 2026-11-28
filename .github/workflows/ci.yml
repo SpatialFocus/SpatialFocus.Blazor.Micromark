@@ -1,5 +1,5 @@
 # Verifies every push to a branch and every pull request from a fork: the build, the unit tests, the tests against the
-# samples' build and the tests against the packed library, restored once by the .NET 10 SDK and once by the .NET 11 SDK,
+# samples' build and the tests against the packed libraries, restored once by the .NET 10 SDK and once by the .NET 11 SDK,
 # and once with the sample compiled ahead of time.
 name: CI
 
@@ -46,6 +46,8 @@ jobs:
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Tests --no-build --output Detailed
 
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests --no-build --output Detailed
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.V8.Tests --no-build --output Detailed
 
       - run: pwsh tests/SpatialFocus.Blazor.Micromark.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 
