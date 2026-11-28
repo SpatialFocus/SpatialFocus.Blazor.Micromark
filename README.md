@@ -64,7 +64,7 @@ A JavaScript initializer in the package loads micromark before Blazor starts. On
 synchronously, and the HTML is there with its first render. Where the initializer did not run, the renderer loads
 micromark on first use and the component shows the HTML once it arrives.
 
-| Hosting model | With this package | With the server package | Tested |
+| Hosting model | With this package | With a server package | Tested |
 |---|---|---|:---:|
 | Standalone WebAssembly | HTML with the first render | | :white_check_mark: |
 | Blazor Web App, Interactive WebAssembly | HTML with the first render | the same | :white_check_mark: |
@@ -85,46 +85,81 @@ builder.Services.AddRazorComponents()
 
 ## Rendering on the server
 
-`SpatialFocus.Blazor.Micromark.Server.Jint` runs the same micromark on the server, in
-[Jint](https://github.com/sebastienros/jint), a JavaScript interpreter for .NET. Static server rendering and prerendering
-then show the HTML, and it is the HTML the browser renders.
+Two packages run the same micromark on the server. Static server rendering and prerendering then show the HTML, and it
+is the HTML the browser renders.
+
+| Package | Engine | For |
+|---|---|---|
+| `SpatialFocus.Blazor.Micromark.Server.Jint` | [Jint](https://github.com/sebastienros/jint), a JavaScript interpreter in managed code | Short texts, on every platform .NET runs on |
+| `SpatialFocus.Blazor.Micromark.Server.V8` | [V8](https://v8.dev) through [ClearScript](https://github.com/ClearFoundry/ClearScript) | Long texts and many renderings, where [its conditions](#v8) are met |
 
 ```console
 dotnet add package SpatialFocus.Blazor.Micromark.Server.Jint
 ```
 
 ```csharp
-// Server project
+// Server project, AddMicromarkV8() with the V8 package
 builder.Services.AddMicromarkJint();
 
 // Client project
 builder.Services.AddMicromark();
 ```
 
-Jint renders the passes without interactivity, the browser the interactive ones. An interactive component on the server
-starts with the HTML of its prerender pass, so nothing flickers, and asks the browser only once the markdown changes.
-That HTML travels in the page, compressed and up to 6 KB for all its components. A component beyond that is rendered
-again once it is interactive. `AddMicromarkJint(interactive: true)` renders the interactive passes on the server in Jint
+The engine renders the passes without interactivity, the browser the interactive ones. An interactive component on the
+server starts with the HTML of its prerender pass, so nothing flickers, and asks the browser only once the markdown
+changes. That HTML travels in the page, compressed and up to 6 KB for all its components. A component beyond that is
+rendered again once it is interactive. `interactive: true` in either call renders the interactive passes on the server
 as well, without the trip to the browser.
 
-> [!IMPORTANT]
-> Jint interprets JavaScript, and the package caches nothing. A rendering takes significantly longer than in a browser,
-> which shows mostly with long texts. Where that matters, cache the HTML in a renderer of your own, or run micromark on
-> a faster engine such as V8 there.
->
-> micromark takes quadratic time for some texts, which matters where users write the markdown. A rendering in Jint
-> therefore ends with a `TimeoutException` after five seconds, and `AddMicromarkJint` takes another limit:
-> `AddMicromarkJint(configure: options => options.Timeout = TimeSpan.FromSeconds(1))`.
+Neither package caches the HTML. micromark takes quadratic time for some texts, which matters where users write the
+markdown, so a rendering ends with a `TimeoutException` after five seconds. Both calls take another limit:
+`AddMicromarkJint(configure: options => options.Timeout = TimeSpan.FromSeconds(1))`.
 
-`JintMarkdownRenderer` and `BrowserMarkdownRenderer` are public, so an `IMarkdownRenderer` of your own can wrap them.
-Registered after `AddMicromarkJint()`, it replaces the package's.
+`JintMarkdownRenderer`, `V8MarkdownRenderer` and `BrowserMarkdownRenderer` are public, so an `IMarkdownRenderer` of your
+own can wrap them, to cache the HTML for instance. Registered after `AddMicromarkJint()` or `AddMicromarkV8()`, it
+replaces the package's.
+
+### Jint
+
+Jint is managed code and needs nothing beside .NET. It interprets JavaScript, so a rendering takes significantly longer
+than in a browser, which shows mostly with long texts.
+
+### V8
+
+V8 compiles micromark to machine code, and a long text renders in a fraction of the time Jint takes. It comes with
+conditions:
+
+- **Platforms**: the package brings V8 for Windows x64 and Linux x64. An app on another platform references
+  ClearScript's package for it, such as `Microsoft.ClearScript.V8.Native.linux-arm64` or
+  `Microsoft.ClearScript.V8.Native.osx-arm64`, in the version of `Microsoft.ClearScript.V8`. On Linux V8 needs glibc:
+  ClearScript has no package for Alpine.
+- **Size**: V8 is a native library of tens of megabytes per platform. A publish for one runtime identifier holds that
+  platform's alone.
+- **Trimming and Native AOT**: ClearScript works with neither.
+- **Memory**: V8 keeps a heap of its own beside .NET's. `MaximumHeapSize`, 128 MB by default, limits it for one
+  rendering, which ends with an `InsufficientMemoryException` beyond it. `MaximumConcurrentRenderings`, one per
+  processor by default, limits how many run at the same time. Further renderings wait, and the wait counts towards the
+  timeout.
+
+> [!IMPORTANT]
+> The engines stay loaded for the next renderings. In a container, `MaximumConcurrentRenderings` times `MaximumHeapSize`
+> has to fit its memory limit beside the app's own memory, with room to spare, since a rendering passes the heap size a
+> little before it ends.
+
+```csharp
+builder.Services.AddMicromarkV8(configure: options =>
+{
+    options.MaximumConcurrentRenderings = 2;
+    options.MaximumHeapSize = 64 * 1024 * 1024;
+});
+```
 
 ## Third-party notices
 
 The JavaScript file bundles micromark and its dependencies, all under the MIT license. Their versions and license texts
 are in `THIRD-PARTY-NOTICES.txt`, which comes with the package and which an app serves beside the file at
-`_content/SpatialFocus.Blazor.Micromark/THIRD-PARTY-NOTICES.txt`. The server package holds the notices of its own
-bundle.
+`_content/SpatialFocus.Blazor.Micromark/THIRD-PARTY-NOTICES.txt`. Each server package holds the notices of its
+own bundle.
 
 ## License
 
