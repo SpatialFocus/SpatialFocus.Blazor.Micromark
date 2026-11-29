@@ -8,6 +8,13 @@
 				"jb"
 			],
 			"rollForward": false
+		},
+		"versionize": {
+			"version": "2.7.0",
+			"commands": [
+				"versionize"
+			],
+			"rollForward": true
 		}
 	}
 }

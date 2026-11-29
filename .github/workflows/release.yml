@@ -1,0 +1,225 @@
+# Releases the three packages, started by hand on main: Versionize tags the commit with the version handed in, or with
+# the next one from the Conventional Commits since the last tag. The libraries are packed under it and attested, pushed
+# to nuget.org through Trusted Publishing, and a GitHub Release with the release notes and the nupkgs follows. Nothing
+# is committed, the tag is the release. A run on a commit that carries its tag publishes what is missing of it.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 0.1.0-beta.1. Empty takes the next one from the commits since the last tag
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet tool restore
+
+      - name: Check that CI passed for the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 --json conclusion --jq '.[0].conclusion')
+
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::CI has not passed for $GITHUB_SHA."
+            exit 1
+          fi
+
+      # A commit that carries the tag keeps it, so a new run publishes what is missing. Without tags Versionize starts
+      # at 1.0.0, so the first release names its version. Without a feat or fix since the last tag it tags nothing and
+      # exits with 0, so the tag on HEAD tells whether there is a release
+      - name: Tag the release
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          VERSION=${VERSION#v}
+
+          if [ -n "$VERSION" ]; then
+            tag="v$VERSION"
+
+            if git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+              if [ "$(git rev-list -n 1 "$tag")" != "$GITHUB_SHA" ]; then
+                echo "::error::$tag is on another commit."
+                exit 1
+              fi
+
+              existing=true
+            fi
+          else
+            tag=$(git -c versionsort.suffix=- tag --points-at HEAD --list 'v*' --sort=-v:refname | head -n 1)
+
+            if [ -n "$tag" ]; then
+              existing=true
+            elif [ -z "$(git tag --list 'v*')" ]; then
+              echo "::error::The first release needs its version."
+              exit 1
+            fi
+          fi
+
+          if [ "$existing" = true ]; then
+            echo "::notice::$tag is already on $GITHUB_SHA, what is missing of it is published."
+            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          dotnet versionize --tag-only --skip-commit --aggregate-pre-releases -i ${VERSION:+--release-as "$VERSION"}
+
+          if [ -z "$VERSION" ]; then
+            tag=$(git tag --points-at HEAD --list 'v*')
+          fi
+
+          if [ -z "$tag" ] || ! git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+            echo "::notice::No feat or fix commit since the last release."
+            exit 0
+          fi
+
+          # The first entry of the changelog Versionize leaves untracked, with the commits of the version's
+          # prereleases, becomes the tag's message. --cleanup=verbatim keeps its headings, which git strips as comments
+          awk '/^## /{n++; next} n==1 && !/^<a name=/' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          git tag -a -f "$tag" -F "$RUNNER_TEMP/notes.md" --cleanup=verbatim
+          git push origin "$tag"
+
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  # The nupkgs under the tag's version, with the attestation that this workflow built them from the tag's commit
+  pack:
+    needs: tag
+    if: needs.tag.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.tag.outputs.version }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: src/SpatialFocus.Blazor.Micromark/package-lock.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Pack the libraries
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          for library in src/*/*.csproj; do
+            dotnet pack "$library" --configuration Release --output nupkgs -p:Version="$VERSION"
+          done
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: nupkgs/*.nupkg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkgs
+          path: nupkgs/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: nupkgs
+          path: nupkgs
+
+      # The Trusted Publishing policy on nuget.org names this workflow file. NUGET_USER is the profile name of the
+      # nuget.org account the policy was created with
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push the packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "nupkgs/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  # Only once the packages are pushed, so the release page announces no version nuget.org lacks. It holds the attested
+  # nupkgs, since nuget.org adds its signature to the ones it serves
+  github-release:
+    needs: [tag, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: nupkgs
+          path: nupkgs
+
+      # The tag fetched by its full ref, so it stays annotated and its message carries the release notes
+      - name: Publish the GitHub Release
+        env:
+          VERSION: ${{ needs.tag.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::notice::The GitHub Release v$VERSION exists already."
+            exit 0
+          fi
+
+          git fetch --force origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          git tag -l --format='%(contents)' "v$VERSION" > "$RUNNER_TEMP/notes.md"
+
+          case "$VERSION" in
+            *-*) prerelease=--prerelease ;;
+          esac
+
+          gh release create "v$VERSION" nupkgs/*.nupkg --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $prerelease
