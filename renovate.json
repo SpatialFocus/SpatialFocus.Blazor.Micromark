@@ -11,6 +11,15 @@
 	"minimumReleaseAge": "3 days",
 	"osvVulnerabilityAlerts": true,
 	"lockFileMaintenance": { "enabled": true },
+	"customManagers": [
+		{
+			"customType": "regex",
+			"description": "The Gitleaks image runs through docker run in a workflow step, which the github-actions manager does not read",
+			"managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+			"matchStrings": ["(?<depName>zricethezav/gitleaks):(?<currentValue>v[0-9.]+)"],
+			"datasourceTemplate": "docker"
+		}
+	],
 	"packageRules": [
 		{
 			"description": "The packages' dependencies on the framework stay on each framework's lowest version, so the packages accept every patch a consumer runs, see Directory.Packages.props",
@@ -62,8 +71,8 @@
 			"schedule": ["before 6am on monday"]
 		},
 		{
-			"description": "GitHub Actions and the workflow's Node version in one weekly PR, majors included (actions only publish major tags)",
-			"matchManagers": ["github-actions"],
+			"description": "GitHub Actions, the Gitleaks image and the workflow's Node version in one weekly PR, majors included (actions only publish major tags)",
+			"matchManagers": ["github-actions", "custom.regex"],
 			"groupName": "CI",
 			"schedule": ["before 6am on monday"]
 		}

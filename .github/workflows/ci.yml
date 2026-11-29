@@ -1,6 +1,6 @@
-# Verifies every push to a branch and every pull request from a fork: the build, the unit tests, the tests against the
-# samples' build and the tests against the packed libraries, restored once by the .NET 10 SDK and once by the .NET 11 SDK,
-# and once with the sample compiled ahead of time.
+# Verifies every push to a branch and every pull request from a fork: Gitleaks over the Git history, the build, the unit
+# tests, the tests against the samples' build and the tests against the packed libraries, restored once by the .NET 10
+# SDK and once by the .NET 11 SDK, and once with the sample compiled ahead of time.
 name: CI
 
 on:
@@ -23,6 +23,18 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  gitleaks:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The whole history, so a secret committed and removed later is found too
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+
   # The whole solution, the unit tests and the tests against the two samples as that build left them
   build:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
