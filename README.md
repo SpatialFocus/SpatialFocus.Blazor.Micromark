@@ -72,7 +72,9 @@ micromark on first use and the component shows the HTML once it arrives.
 | Blazor Web App, Interactive Auto | As Interactive Server on the first visit, as Interactive WebAssembly after it | the same | :white_check_mark: |
 | Prerendering | Empty in the prerendered page, filled once the component is interactive | HTML in the prerendered page, kept when the component becomes interactive | :white_check_mark: |
 | Static server rendering | Stays empty | HTML | :white_check_mark: |
-| Blazor Hybrid | HTML after the first render | | :x: |
+| Blazor Hybrid | HTML after the first render | | (:white_check_mark:)\* |
+
+\* untested
 
 On Interactive Server the HTML comes back from the browser over SignalR, whose incoming messages are limited to 32 KB
 by default. Markdown that renders to more needs a higher limit:
