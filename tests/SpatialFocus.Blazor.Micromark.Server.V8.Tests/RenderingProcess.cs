@@ -7,7 +7,12 @@ internal static class RenderingProcess
 {
 	private const string Rendering = "SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering.dll";
 
-	public static async Task<(int ExitCode, string[] Output)> RunAsync(params string[] arguments)
+	public static Task<(int ExitCode, string[] Output)> RunAsync(params string[] arguments) =>
+		RunAsync(new Dictionary<string, string>(), arguments);
+
+	public static async Task<(int ExitCode, string[] Output)> RunAsync(
+		IReadOnlyDictionary<string, string> environment,
+		params string[] arguments)
 	{
 		ProcessStartInfo startInfo = new("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, };
 
@@ -16,6 +21,11 @@ internal static class RenderingProcess
 		foreach (string argument in arguments)
 		{
 			startInfo.ArgumentList.Add(argument);
+		}
+
+		foreach ((string name, string value) in environment)
+		{
+			startInfo.Environment[name] = value;
 		}
 
 		using Process process = new() { StartInfo = startInfo, };

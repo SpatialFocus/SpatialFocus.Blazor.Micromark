@@ -139,15 +139,16 @@ conditions:
 - **Size**: V8 is a native library of tens of megabytes per platform. A publish for one runtime identifier holds that
   platform's alone.
 - **Trimming and Native AOT**: ClearScript works with neither.
-- **Threads**: a rendering runs on a thread of the renderer's own while its caller waits for it. The renderer keeps up
-  to `MaximumConcurrentRenderings` of them.
+- **Threads**: a rendering runs on a thread of the renderer's own. The renderer keeps up to
+  `MaximumConcurrentRenderings` of them and one more that ends the renderings beyond the timeout. The caller waits a
+  moment for its rendering, in which a text of usual length is rendered, so its HTML comes with the component's first
+  render. The HTML of a longer text follows: a static page waits for it, an interactive component shows it once it is
+  there.
 - **Memory**: V8 keeps a heap of its own beside .NET's. `MaximumHeapSize`, 128 MB by default, limits it for one
   rendering, which ends with an `InsufficientMemoryException` beyond it. `MaximumConcurrentRenderings`, one per
   processor by default, limits how many run at the same time. Further renderings wait, and the wait counts towards the
-  timeout. The heap size is watched from the thread pool, and a caller holds one of its threads while it waits for
-  its rendering. .NET adds threads for waiting ones unless the machine is short on memory. Where every thread of the
-  pool is busy or waiting and none is added, the watch comes late, and V8 ends the process where it runs out of
-  memory.
+  timeout. The heap size is watched from the thread pool: in an app whose other work keeps every thread of the pool
+  busy the watch comes late, and V8 ends the process where it runs out of memory.
 
 > [!IMPORTANT]
 > The engines stay loaded for the next renderings. In a container, `MaximumConcurrentRenderings` times `MaximumHeapSize`

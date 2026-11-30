@@ -53,10 +53,12 @@ public sealed class V8MarkdownRendererTests
 		using V8MarkdownRenderer renderer = new(new V8MarkdownRendererOptions { Timeout = Timeout.InfiniteTimeSpan, });
 		using CancellationTokenSource cancellation = new(TimeSpan.FromMilliseconds(100));
 
-		OperationCanceledException exception = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
-			await renderer.RenderAsync(Slow, cancellationToken: cancellation.Token));
+		Task<string> rendering = renderer.RenderAsync(Slow, cancellationToken: cancellation.Token).AsTask();
+
+		OperationCanceledException exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => rendering);
 
 		Assert.Equal(cancellation.Token, exception.CancellationToken);
+		Assert.True(rendering.IsCanceled);
 	}
 
 	[Fact]
@@ -73,6 +75,22 @@ public sealed class V8MarkdownRendererTests
 	}
 
 	[Fact]
+	public async Task ARenderingBeyondAMomentLeavesItsCaller()
+	{
+		using V8MarkdownRenderer renderer = new(new V8MarkdownRendererOptions { Timeout = Timeout.InfiniteTimeSpan, });
+		using CancellationTokenSource cancellation = new();
+
+		// On the test's thread: the call comes back while the rendering runs
+		ValueTask<string> rendering = renderer.RenderAsync(Slow, cancellationToken: cancellation.Token);
+
+		Assert.False(rendering.IsCompleted);
+
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await rendering);
+	}
+
+	[Fact]
 	public async Task ARenderingBeyondTheTimeoutIsStopped()
 	{
 		using V8MarkdownRenderer renderer = new(new V8MarkdownRendererOptions { Timeout = TimeSpan.FromMilliseconds(100), });
@@ -80,6 +98,17 @@ public sealed class V8MarkdownRendererTests
 		await Assert.ThrowsAsync<TimeoutException>(async () => await renderer.RenderAsync(
 			Slow,
 			cancellationToken: TestContext.Current.CancellationToken));
+	}
+
+	[Fact]
+	public async Task AShortTextIsRenderedWhenTheCallReturns()
+	{
+		using V8MarkdownRenderer renderer = new();
+
+		ValueTask<string> rendering = renderer.RenderAsync("# Hello *world*", cancellationToken: TestContext.Current.CancellationToken);
+
+		Assert.True(rendering.IsCompletedSuccessfully);
+		Assert.Equal("<h1>Hello <em>world</em></h1>", await rendering);
 	}
 
 	[Fact]
@@ -97,7 +126,7 @@ public sealed class V8MarkdownRendererTests
 
 		await slow.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
 		await Assert.ThrowsAsync<ObjectDisposedException>(() => behind);
 	}
 
@@ -118,7 +147,7 @@ public sealed class V8MarkdownRendererTests
 
 		await slow.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
 	}
 
 	[Fact]
@@ -179,7 +208,7 @@ public sealed class V8MarkdownRendererTests
 
 		await slow.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => running);
 
 		Assert.Equal("<h1>Hello <em>world</em></h1>", await behind);
 	}
@@ -211,7 +240,7 @@ public sealed class V8MarkdownRendererTests
 		return new WeakReference(markdown);
 	}
 
-	// A rendering is synchronous while a slot is free, so each needs its thread to run beside the others
+	// A call waits a moment for its rendering, so each needs its thread to start beside the others
 	private static Task<string>
 		RenderOnAThreadOfItsOwn(V8MarkdownRenderer renderer, string markdown, CancellationToken cancellationToken) =>
 		Task.Factory.StartNew(

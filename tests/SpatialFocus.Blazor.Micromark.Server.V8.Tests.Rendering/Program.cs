@@ -1,8 +1,8 @@
 using System.Globalization;
 using SpatialFocus.Blazor.Micromark.Server.V8;
 
-// Renderings in a process of its own: V8 ends the process where it runs out of memory, and "pool" has every thread the
-// pool starts with wait for a rendering. Arguments: the kind of text, its size in KB and, optional, "pool"
+// Renderings in a process of its own: V8 ends the process where it runs out of memory, and "pool" starts a rendering from
+// every thread the pool starts with. Arguments: the kind of text, its size in KB and, optional, "pool"
 string kind = args[0];
 int length = int.Parse(args[1], CultureInfo.InvariantCulture) * 1024;
 
@@ -23,7 +23,7 @@ string markdown = kind switch
 
 if (args.Length > 2 && args[2] == "pool")
 {
-	RenderOnEveryThreadOfThePool(markdown);
+	RenderFromEveryThreadOfThePool(markdown);
 
 	return;
 }
@@ -43,10 +43,14 @@ catch (InsufficientMemoryException)
 
 Console.WriteLine(await renderer.RenderAsync("# Hello *world*"));
 
-// Whether the pool runs a work item while each of the threads it starts with waits for a rendering of the text
-static void RenderOnEveryThreadOfThePool(string markdown)
+// Whether the pool runs a work item while a rendering of the text runs for each of the threads it starts with
+static void RenderFromEveryThreadOfThePool(string markdown)
 {
 	ThreadPool.GetMinThreads(out int threads, out _);
+
+	// The pool reads the memory load after a collection of generation 2
+	GC.Collect();
+	GC.WaitForPendingFinalizers();
 
 	using V8MarkdownRenderer renderer = new(
 		new V8MarkdownRendererOptions { MaximumConcurrentRenderings = threads, Timeout = Timeout.InfiniteTimeSpan, });
@@ -57,22 +61,7 @@ static void RenderOnEveryThreadOfThePool(string markdown)
 
 	for (int i = 0; i < threads; i++)
 	{
-		ThreadPool.UnsafeQueueUserWorkItem(
-			_ =>
-			{
-				taken.Signal();
-
-				try
-				{
-					renderer.RenderAsync(markdown, cancellationToken: cancellation.Token).AsTask().GetAwaiter().GetResult();
-				}
-				catch (OperationCanceledException)
-				{
-				}
-
-				ended.Signal();
-			},
-			null);
+		ThreadPool.UnsafeQueueUserWorkItem(_ => _ = RenderAsync(), null);
 	}
 
 	taken.Wait();
@@ -81,7 +70,7 @@ static void RenderOnEveryThreadOfThePool(string markdown)
 
 	ThreadPool.UnsafeQueueUserWorkItem(_ => ran.Set(), null);
 
-	// Longer than the engines take to load, shorter than the renderings, which free the threads as they end
+	// Longer than the engines take to load and the calls to come back, shorter than the renderings
 	Console.WriteLine(ran.Wait(TimeSpan.FromSeconds(3)) ? "The pool ran other work" : "The pool ran no other work");
 
 	cancellation.Cancel();
@@ -89,4 +78,20 @@ static void RenderOnEveryThreadOfThePool(string markdown)
 	ran.Wait();
 
 	Console.WriteLine(renderer.RenderAsync("# Hello *world*").AsTask().GetAwaiter().GetResult());
+
+	// Awaited as a component awaits it, so the thread is the renderer's to hold or to give back
+	async Task RenderAsync()
+	{
+		taken.Signal();
+
+		try
+		{
+			await renderer.RenderAsync(markdown, cancellationToken: cancellation.Token);
+		}
+		catch (OperationCanceledException)
+		{
+		}
+
+		ended.Signal();
+	}
 }
