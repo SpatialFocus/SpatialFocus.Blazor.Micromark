@@ -20,6 +20,10 @@
 		<IsPackable>false</IsPackable>
 		<Authors>Spatial Focus</Authors>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<!-- The release the libraries' packages stay compatible with -->
+		<PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
+		<!-- A pack by the tests or by hand carries a version below the baseline, which package validation rejects -->
+		<NoWarn>$(NoWarn);CP0003</NoWarn>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">

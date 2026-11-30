@@ -1,1 +1,38 @@
 #nullable enable
+SpatialFocus.Blazor.Micromark.BrowserMarkdownRenderer
+SpatialFocus.Blazor.Micromark.BrowserMarkdownRenderer.BrowserMarkdownRenderer(Microsoft.JSInterop.IJSRuntime! js) -> void
+SpatialFocus.Blazor.Micromark.BrowserMarkdownRenderer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+SpatialFocus.Blazor.Micromark.BrowserMarkdownRenderer.RenderAsync(string! markdown, SpatialFocus.Blazor.Micromark.MarkdownOptions? options = null, SpatialFocus.Blazor.Micromark.MarkdownRenderMode mode = SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+SpatialFocus.Blazor.Micromark.IMarkdownRenderer
+SpatialFocus.Blazor.Micromark.IMarkdownRenderer.RenderAsync(string! markdown, SpatialFocus.Blazor.Micromark.MarkdownOptions? options = null, SpatialFocus.Blazor.Micromark.MarkdownRenderMode mode = SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+SpatialFocus.Blazor.Micromark.Markdown
+SpatialFocus.Blazor.Micromark.Markdown.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+SpatialFocus.Blazor.Micromark.Markdown.AdditionalAttributes.set -> void
+SpatialFocus.Blazor.Micromark.Markdown.Dispose() -> void
+SpatialFocus.Blazor.Micromark.Markdown.Markdown() -> void
+SpatialFocus.Blazor.Micromark.Markdown.Options.get -> SpatialFocus.Blazor.Micromark.MarkdownOptions?
+SpatialFocus.Blazor.Micromark.Markdown.Options.set -> void
+SpatialFocus.Blazor.Micromark.Markdown.Value.get -> string?
+SpatialFocus.Blazor.Micromark.Markdown.Value.set -> void
+SpatialFocus.Blazor.Micromark.MarkdownOptions
+SpatialFocus.Blazor.Micromark.MarkdownOptions.<Clone>$() -> SpatialFocus.Blazor.Micromark.MarkdownOptions!
+SpatialFocus.Blazor.Micromark.MarkdownOptions.AllowDangerousHtml.get -> bool
+SpatialFocus.Blazor.Micromark.MarkdownOptions.AllowDangerousHtml.init -> void
+SpatialFocus.Blazor.Micromark.MarkdownOptions.AllowDangerousProtocol.get -> bool
+SpatialFocus.Blazor.Micromark.MarkdownOptions.AllowDangerousProtocol.init -> void
+SpatialFocus.Blazor.Micromark.MarkdownOptions.Equals(SpatialFocus.Blazor.Micromark.MarkdownOptions? other) -> bool
+SpatialFocus.Blazor.Micromark.MarkdownOptions.Gfm.get -> bool
+SpatialFocus.Blazor.Micromark.MarkdownOptions.Gfm.init -> void
+SpatialFocus.Blazor.Micromark.MarkdownOptions.MarkdownOptions() -> void
+SpatialFocus.Blazor.Micromark.MarkdownRenderMode
+SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default = 0 -> SpatialFocus.Blazor.Micromark.MarkdownRenderMode
+SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Interactive = 2 -> SpatialFocus.Blazor.Micromark.MarkdownRenderMode
+SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Static = 1 -> SpatialFocus.Blazor.Micromark.MarkdownRenderMode
+SpatialFocus.Blazor.Micromark.ServiceCollectionExtensions
+override SpatialFocus.Blazor.Micromark.MarkdownOptions.Equals(object? obj) -> bool
+override SpatialFocus.Blazor.Micromark.MarkdownOptions.GetHashCode() -> int
+override SpatialFocus.Blazor.Micromark.MarkdownOptions.ToString() -> string!
+static SpatialFocus.Blazor.Micromark.MarkdownOptions.Default.get -> SpatialFocus.Blazor.Micromark.MarkdownOptions!
+static SpatialFocus.Blazor.Micromark.MarkdownOptions.operator !=(SpatialFocus.Blazor.Micromark.MarkdownOptions? left, SpatialFocus.Blazor.Micromark.MarkdownOptions? right) -> bool
+static SpatialFocus.Blazor.Micromark.MarkdownOptions.operator ==(SpatialFocus.Blazor.Micromark.MarkdownOptions? left, SpatialFocus.Blazor.Micromark.MarkdownOptions? right) -> bool
+static SpatialFocus.Blazor.Micromark.ServiceCollectionExtensions.AddMicromark(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

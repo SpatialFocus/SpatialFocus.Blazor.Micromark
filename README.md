@@ -3,6 +3,7 @@
 A Blazor component that renders markdown in the browser with [micromark](https://github.com/micromark/micromark).
 
 [![CI](https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark/actions/workflows/ci.yml/badge.svg)](https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/SpatialFocus.Blazor.Micromark.svg)](https://www.nuget.org/packages/SpatialFocus.Blazor.Micromark)
 
 It renders [CommonMark](https://commonmark.org) and GitHub Flavored Markdown (tables, strikethrough, task lists,
 autolinks and footnotes), and escapes HTML in the markdown by default. micromark comes inside the package as one

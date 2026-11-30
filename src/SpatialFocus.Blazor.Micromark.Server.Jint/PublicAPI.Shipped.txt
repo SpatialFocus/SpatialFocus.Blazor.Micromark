@@ -1,1 +1,12 @@
 #nullable enable
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.Dispose() -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.JintMarkdownRenderer() -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.JintMarkdownRenderer(SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions! options) -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions.JintMarkdownRendererOptions() -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions.Timeout.get -> System.TimeSpan
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions.Timeout.set -> void
+SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRenderer.RenderAsync(string! markdown, SpatialFocus.Blazor.Micromark.MarkdownOptions? options = null, SpatialFocus.Blazor.Micromark.MarkdownRenderMode mode = SpatialFocus.Blazor.Micromark.MarkdownRenderMode.Default, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string!>
+SpatialFocus.Blazor.Micromark.Server.Jint.ServiceCollectionExtensions
+static SpatialFocus.Blazor.Micromark.Server.Jint.ServiceCollectionExtensions.AddMicromarkJint(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, bool interactive = false, System.Action<SpatialFocus.Blazor.Micromark.Server.Jint.JintMarkdownRendererOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
