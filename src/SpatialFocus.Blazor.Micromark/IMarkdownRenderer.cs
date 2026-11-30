@@ -5,7 +5,8 @@ namespace SpatialFocus.Blazor.Micromark;
 /// </summary>
 /// <remarks>
 ///     <see cref="ServiceCollectionExtensions.AddMicromark" /> registers the implementation that runs micromark in the
-///     browser. A registration of your own takes its place, for example one that renders on the server.
+///     browser, a server package one that runs it on the server. A registration of your own takes its place, for example
+///     one that caches the HTML.
 /// </remarks>
 public interface IMarkdownRenderer
 {
