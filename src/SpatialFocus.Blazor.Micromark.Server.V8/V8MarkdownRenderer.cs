@@ -425,46 +425,49 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 			this.handedOver.Release();
 		}
 
+		// False once the thread ends. Each rendering is a call of its own, so the thread keeps no text and no HTML in a local
+		// while it waits for the next one
+		private bool RenderNext()
+		{
+			this.handedOver.Wait();
+
+			Rendering? current = this.rendering;
+
+			if (current is null)
+			{
+				return false;
+			}
+
+			this.rendering = null;
+
+			string? html = null;
+			ExceptionDispatchInfo? failure = null;
+
+			try
+			{
+				html = Micromark!.Render(current);
+			}
+			catch (Exception exception)
+			{
+				// Stopped in the middle of a rendering, the engine renders no other
+				Micromark?.Dispose();
+				Micromark = null;
+
+				failure = ExceptionDispatchInfo.Capture(exception);
+			}
+
+			// Back before the caller goes on, so its next rendering finds this thread
+			bool returned = this.renderer.Return(this);
+
+			current.Complete(html, failure);
+
+			return returned;
+		}
+
 		private void Run()
 		{
-			while (true)
+			while (RenderNext())
 			{
-				this.handedOver.Wait();
-
-				Rendering? current = this.rendering;
-
-				if (current is null)
-				{
-					break;
-				}
-
-				this.rendering = null;
-
-				string? html = null;
-				ExceptionDispatchInfo? failure = null;
-
-				try
-				{
-					html = Micromark!.Render(current);
-				}
-				catch (Exception exception)
-				{
-					// Stopped in the middle of a rendering, the engine renders no other
-					Micromark?.Dispose();
-					Micromark = null;
-
-					failure = ExceptionDispatchInfo.Capture(exception);
-				}
-
-				// Back before the caller goes on, so its next rendering finds this thread
-				bool returned = this.renderer.Return(this);
-
-				current.Complete(html, failure);
-
-				if (!returned)
-				{
-					break;
-				}
 			}
 
 			Dispose();

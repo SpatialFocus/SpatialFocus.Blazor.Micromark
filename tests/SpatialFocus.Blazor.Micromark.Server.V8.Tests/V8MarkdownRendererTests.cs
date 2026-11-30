@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace SpatialFocus.Blazor.Micromark.Server.V8.Tests;
 
@@ -120,6 +121,24 @@ public sealed class V8MarkdownRendererTests
 		await Assert.ThrowsAsync<OperationCanceledException>(() => running);
 	}
 
+	[Fact]
+	public async Task AnIdleThreadKeepsNoRendering()
+	{
+		using V8MarkdownRenderer renderer = new(new V8MarkdownRendererOptions { MaximumConcurrentRenderings = 1, });
+
+		WeakReference markdown = RenderATextOfItsOwn(renderer);
+
+		// The thread lets go of the rendering a moment after its caller goes on
+		for (int i = 0; i < 50 && markdown.IsAlive; i++)
+		{
+			await Task.Delay(20, TestContext.Current.CancellationToken);
+
+			GC.Collect();
+		}
+
+		Assert.False(markdown.IsAlive);
+	}
+
 	[Theory]
 	[InlineData(0, 1, 1)]
 	[InlineData(1, 0, 1)]
@@ -177,6 +196,19 @@ public sealed class V8MarkdownRendererTests
 		string html = await renderer.RenderAsync("# Hello *world*", cancellationToken: TestContext.Current.CancellationToken);
 
 		Assert.Equal("<h1>Hello <em>world</em></h1>", html);
+	}
+
+	// In a method of its own, so no local of the test keeps the text
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference RenderATextOfItsOwn(V8MarkdownRenderer renderer)
+	{
+		string markdown = new('a', 1000);
+
+		ValueTask<string> rendering = renderer.RenderAsync(markdown, cancellationToken: TestContext.Current.CancellationToken);
+
+		Assert.True(rendering.IsCompletedSuccessfully);
+
+		return new WeakReference(markdown);
 	}
 
 	// A rendering is synchronous while a slot is free, so each needs its thread to run beside the others
