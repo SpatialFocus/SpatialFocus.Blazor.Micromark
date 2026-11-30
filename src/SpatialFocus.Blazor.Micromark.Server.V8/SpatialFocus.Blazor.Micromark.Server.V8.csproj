@@ -23,7 +23,6 @@
 		<!-- V8 itself for the two common platforms. An application on another one references its own -->
 		<PackageReference Include="Microsoft.ClearScript.V8.Native.linux-x64" />
 		<PackageReference Include="Microsoft.ClearScript.V8.Native.win-x64" />
-		<PackageReference Include="Microsoft.Extensions.ObjectPool" />
 		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
 	</ItemGroup>
 

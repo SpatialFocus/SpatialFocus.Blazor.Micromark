@@ -1,8 +1,8 @@
 using System.Diagnostics;
+using System.Runtime.ExceptionServices;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
-using Microsoft.Extensions.ObjectPool;
 
 namespace SpatialFocus.Blazor.Micromark.Server.V8;
 
@@ -10,11 +10,13 @@ namespace SpatialFocus.Blazor.Micromark.Server.V8;
 ///     Renders markdown with micromark in V8, inside the server's process.
 /// </summary>
 /// <remarks>
-///     The rendering needs no browser, so static server rendering and prerendering show the HTML, and it is synchronous
-///     while fewer renderings run than <see cref="V8MarkdownRendererOptions.MaximumConcurrentRenderings" />. Nothing is
-///     cached. micromark takes quadratic time for some texts and memory in proportion to the text, so a rendering ends
-///     with a <see cref="TimeoutException" /> beyond the timeout and with an <see cref="InsufficientMemoryException" />
-///     beyond the heap size. V8 ends the process where it runs out of memory, which the heap size keeps a rendering from.
+///     The rendering needs no browser, so static server rendering and prerendering show the HTML. It runs on a thread of
+///     the renderer's own, and the caller waits for it while fewer renderings run than
+///     <see cref="V8MarkdownRendererOptions.MaximumConcurrentRenderings" />, so the HTML is there when the call returns.
+///     Nothing is cached. micromark takes quadratic time for some texts and memory in proportion to the text, so a
+///     rendering ends with a <see cref="TimeoutException" /> beyond the timeout and with an
+///     <see cref="InsufficientMemoryException" /> beyond the heap size. V8 ends the process where it runs out of memory,
+///     which the heap size keeps a rendering from.
 /// </remarks>
 public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 {
@@ -25,8 +27,11 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 	// Read once and shared by every engine
 	private static readonly Lazy<string> Bundle = new(ReadBundle);
 
-	// An engine serves one thread at a time, so concurrent renderings each take one and hand it back
-	private readonly ObjectPool<Micromark> engines;
+	// The threads without a rendering. The one that rendered last is taken first, so few renderings at a time stay with the
+	// engines that have micromark compiled
+	private readonly Stack<RenderingThread> idle = new();
+
+	private readonly long maximumHeapSize;
 
 	// One per rendering that may run. Each takes memory the garbage collector does not see, so their number bounds it
 	private readonly SemaphoreSlim slots;
@@ -59,19 +64,29 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 		}
 
 		this.timeout = options.Timeout;
+		this.maximumHeapSize = options.MaximumHeapSize;
 		this.slots = new SemaphoreSlim(options.MaximumConcurrentRenderings);
-		this.engines =
-			new DefaultObjectPoolProvider { MaximumRetained = options.MaximumConcurrentRenderings, }.Create(
-				new EnginePolicy(options.MaximumHeapSize));
 	}
 
 	/// <inheritdoc />
 	public void Dispose()
 	{
-		this.disposed = true;
+		RenderingThread[] waiting;
 
-		// For a disposable type the provider's pool is disposable: it disposes its engines, and each that comes back later
-		((IDisposable)this.engines).Dispose();
+		lock (this.idle)
+		{
+			this.disposed = true;
+
+			waiting = [.. this.idle];
+
+			this.idle.Clear();
+		}
+
+		// A thread in a rendering ends when it comes back
+		foreach (RenderingThread thread in waiting)
+		{
+			thread.End();
+		}
 	}
 
 	/// <inheritdoc />
@@ -87,7 +102,7 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 
 		options ??= MarkdownOptions.Default;
 
-		// With a slot free the rendering runs here, and the task is completed
+		// With a slot free the caller waits for the rendering here and gets a completed task, which the component shows at once
 		return this.slots.Wait(0, CancellationToken.None)
 			? ValueTask.FromResult(RenderInSlot(markdown, options, this.timeout, cancellationToken))
 			: new ValueTask<string>(WaitAndRenderAsync(markdown, options, cancellationToken));
@@ -107,30 +122,66 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 	{
 		try
 		{
-			Micromark micromark = this.engines.Get();
-
-			string html;
+			RenderingThread thread = TakeThread();
 
 			try
 			{
-				html = micromark.Render(markdown, options, time, cancellationToken);
+				// Created here, so the time is the script's alone
+				thread.Micromark ??= new Micromark(this.maximumHeapSize);
 			}
 			catch
 			{
-				// Stopped in the middle of a rendering, the engine renders no other
-				micromark.Dispose();
+				if (!Return(thread))
+				{
+					thread.End();
+				}
 
 				throw;
 			}
 
-			this.engines.Return(micromark);
+			Rendering rendering = new(markdown, options, time, cancellationToken);
 
-			return html;
+			thread.Render(rendering);
+
+			return rendering.Wait();
 		}
 		finally
 		{
 			this.slots.Release();
 		}
+	}
+
+	// False once the renderer is disposed, which ends the thread
+	private bool Return(RenderingThread thread)
+	{
+		lock (this.idle)
+		{
+			if (this.disposed)
+			{
+				return false;
+			}
+
+			this.idle.Push(thread);
+
+			return true;
+		}
+	}
+
+	// The slots keep the threads to one per rendering that may run
+	private RenderingThread TakeThread()
+	{
+		lock (this.idle)
+		{
+			// A rendering that waited for its slot while the renderer was disposed starts no engine
+			ObjectDisposedException.ThrowIf(this.disposed, this);
+
+			if (this.idle.TryPop(out RenderingThread? thread))
+			{
+				return thread;
+			}
+		}
+
+		return new RenderingThread(this);
 	}
 
 	private async Task<string> WaitAndRenderAsync(string markdown, MarkdownOptions options, CancellationToken cancellationToken)
@@ -160,13 +211,6 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 		return RenderInSlot(markdown, options, left, cancellationToken);
 	}
 
-	private sealed class EnginePolicy(long maximumHeapSize) : PooledObjectPolicy<Micromark>
-	{
-		public override Micromark Create() => new(maximumHeapSize);
-
-		public override bool Return(Micromark obj) => true;
-	}
-
 	// One engine with the bundle loaded
 	private sealed class Micromark : IDisposable
 	{
@@ -178,7 +222,7 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 		{
 			V8RuntimeConstraints constraints = new()
 			{
-				// The young generation, which an engine fills between two collections and keeps while it waits in the pool
+				// The young generation, which an engine fills between two collections and keeps while its thread waits
 				MaxNewSpaceSize = 8,
 
 				// V8's own limit, at which it ends the process: far enough above the watched one for that to stop the script first
@@ -208,37 +252,21 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 
 		public void Dispose() => this.engine.Dispose();
 
-		public string Render(string markdown, MarkdownOptions options, TimeSpan time, CancellationToken cancellationToken)
+		public string Render(Rendering rendering)
 		{
-			// The time and the token each interrupt the engine, which is safe from any thread
-			using CancellationTokenSource deadline = new();
-
-			CancellationTokenRegistration onDeadline = deadline.Token.UnsafeRegister(Interrupt, this.engine);
-			CancellationTokenRegistration onCancellation = cancellationToken.UnsafeRegister(Interrupt, this.engine);
-
 			try
 			{
-				// An interrupt before the script runs is lost, so a token cancelled by now ends the rendering here
-				cancellationToken.ThrowIfCancellationRequested();
-
-				if (time != Timeout.InfiniteTimeSpan)
-				{
-					deadline.CancelAfter(time);
-				}
+				rendering.Begin(this.engine);
 
 				return (string)this.render.InvokeAsFunction(
-					markdown,
-					options.Gfm,
-					options.AllowDangerousHtml,
-					options.AllowDangerousProtocol);
+					rendering.Markdown,
+					rendering.Options.Gfm,
+					rendering.Options.AllowDangerousHtml,
+					rendering.Options.AllowDangerousProtocol);
 			}
-			catch (ScriptInterruptedException) when (cancellationToken.IsCancellationRequested)
+			catch (ScriptInterruptedException) when (rendering.Stopped is { } stopped)
 			{
-				throw new OperationCanceledException(cancellationToken);
-			}
-			catch (ScriptInterruptedException) when (deadline.IsCancellationRequested)
-			{
-				throw new TimeoutException("The rendering took longer than the timeout.");
+				throw stopped;
 			}
 			catch (ScriptEngineException exception) when (exception.IsFatal)
 			{
@@ -246,14 +274,200 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 			}
 			finally
 			{
-				// Each waits for a callback that runs, so no interrupt arrives for the engine's next rendering
-				onDeadline.Dispose();
-				onCancellation.Dispose();
+				// After it the caller finds no engine, so no interrupt arrives for the engine's next rendering
+				rendering.End();
 
+				// One that arrived as the script ended
 				this.engine.CancelInterrupt();
 			}
 		}
+	}
 
-		private static void Interrupt(object? engine) => ((V8ScriptEngine)engine!).Interrupt();
+	// One rendering on its way to a thread and back, and its caller's wait
+	private sealed class Rendering(string markdown, MarkdownOptions options, TimeSpan time, CancellationToken cancellationToken)
+	{
+		// Between two interrupts of a stopped rendering: one that arrives before the script runs is lost
+		private static readonly TimeSpan Again = TimeSpan.FromMilliseconds(50);
+
+		private readonly TaskCompletionSource completion = new();
+
+		private readonly Lock interrupting = new();
+
+		private V8ScriptEngine? engine;
+
+		private ExceptionDispatchInfo? failure;
+
+		private string? html;
+
+		private Exception? stopped;
+
+		public string Markdown => markdown;
+
+		public MarkdownOptions Options => options;
+
+		// What the rendering ends with once the caller has stopped it
+		public Exception? Stopped
+		{
+			get
+			{
+				lock (this.interrupting)
+				{
+					return this.stopped;
+				}
+			}
+		}
+
+		// Ends the rendering where the caller has stopped it by now
+		public void Begin(V8ScriptEngine running)
+		{
+			lock (this.interrupting)
+			{
+				if (this.stopped is not null)
+				{
+					throw this.stopped;
+				}
+
+				this.engine = running;
+			}
+		}
+
+		public void Complete(string? rendered, ExceptionDispatchInfo? failed)
+		{
+			this.html = rendered;
+			this.failure = failed;
+
+			this.completion.SetResult();
+		}
+
+		public void End()
+		{
+			lock (this.interrupting)
+			{
+				this.engine = null;
+			}
+		}
+
+		public string Wait()
+		{
+			Task completed = this.completion.Task;
+			Exception? reason = null;
+
+			// The pool starts another thread at once for one of its threads that waits for a task, and ClearScript watches the
+			// heap size from the pool. A timer for the time would need the pool too
+			try
+			{
+				if (!completed.Wait(time, cancellationToken))
+				{
+					reason = new TimeoutException("The rendering took longer than the timeout.");
+				}
+			}
+			catch (OperationCanceledException exception)
+			{
+				reason = exception;
+			}
+
+			if (reason is not null)
+			{
+				// Until the thread is back
+				do
+				{
+					lock (this.interrupting)
+					{
+						this.stopped = reason;
+
+						this.engine?.Interrupt();
+					}
+				}
+				while (!completed.Wait(Again));
+			}
+
+			this.failure?.Throw();
+
+			return this.html!;
+		}
+	}
+
+	// A thread of the renderer's own with its engine, so a rendering keeps no thread of the pool busy: the pool starts no
+	// other one for a busy thread, and ClearScript watches the heap size from the pool
+	private sealed class RenderingThread : IDisposable
+	{
+		private readonly SemaphoreSlim handedOver = new(0);
+
+		private readonly V8MarkdownRenderer renderer;
+
+		private Rendering? rendering;
+
+		public RenderingThread(V8MarkdownRenderer renderer)
+		{
+			this.renderer = renderer;
+
+			// Without the execution context of the caller that happens to start it
+			new Thread(Run) { IsBackground = true, Name = nameof(V8MarkdownRenderer), }.UnsafeStart();
+		}
+
+		// Set by the caller that takes the thread
+		public Micromark? Micromark { get; set; }
+
+		// Called by the thread itself as it ends
+		public void Dispose()
+		{
+			Micromark?.Dispose();
+
+			this.handedOver.Dispose();
+		}
+
+		public void End() => this.handedOver.Release();
+
+		public void Render(Rendering next)
+		{
+			this.rendering = next;
+
+			this.handedOver.Release();
+		}
+
+		private void Run()
+		{
+			while (true)
+			{
+				this.handedOver.Wait();
+
+				Rendering? current = this.rendering;
+
+				if (current is null)
+				{
+					break;
+				}
+
+				this.rendering = null;
+
+				string? html = null;
+				ExceptionDispatchInfo? failure = null;
+
+				try
+				{
+					html = Micromark!.Render(current);
+				}
+				catch (Exception exception)
+				{
+					// Stopped in the middle of a rendering, the engine renders no other
+					Micromark?.Dispose();
+					Micromark = null;
+
+					failure = ExceptionDispatchInfo.Capture(exception);
+				}
+
+				// Back before the caller goes on, so its next rendering finds this thread
+				bool returned = this.renderer.Return(this);
+
+				current.Complete(html, failure);
+
+				if (!returned)
+				{
+					break;
+				}
+			}
+
+			Dispose();
+		}
 	}
 }

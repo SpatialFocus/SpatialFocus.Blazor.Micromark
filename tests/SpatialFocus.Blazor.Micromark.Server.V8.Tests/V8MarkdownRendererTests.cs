@@ -82,6 +82,25 @@ public sealed class V8MarkdownRendererTests
 	}
 
 	[Fact]
+	public async Task AWaitingRenderingEndsOnceTheRendererIsDisposed()
+	{
+		using V8MarkdownRenderer renderer = new(
+			new V8MarkdownRendererOptions { MaximumConcurrentRenderings = 1, Timeout = Timeout.InfiniteTimeSpan, });
+
+		using CancellationTokenSource slow = new();
+
+		(Task<string> running, Task<string> behind) =
+			await WaitBehindSlowAsync(renderer, slow.Token, TestContext.Current.CancellationToken);
+
+		renderer.Dispose();
+
+		await slow.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => running);
+		await Assert.ThrowsAsync<ObjectDisposedException>(() => behind);
+	}
+
+	[Fact]
 	public async Task AWaitingRenderingIsCancelled()
 	{
 		using V8MarkdownRenderer renderer = new(

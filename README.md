@@ -136,10 +136,13 @@ conditions:
 - **Size**: V8 is a native library of tens of megabytes per platform. A publish for one runtime identifier holds that
   platform's alone.
 - **Trimming and Native AOT**: ClearScript works with neither.
+- **Threads**: a rendering runs on a thread of the renderer's own while its caller waits for it. The renderer keeps up
+  to `MaximumConcurrentRenderings` of them.
 - **Memory**: V8 keeps a heap of its own beside .NET's. `MaximumHeapSize`, 128 MB by default, limits it for one
   rendering, which ends with an `InsufficientMemoryException` beyond it. `MaximumConcurrentRenderings`, one per
   processor by default, limits how many run at the same time. Further renderings wait, and the wait counts towards the
-  timeout.
+  timeout. The heap size is watched from the thread pool: in an app whose other work keeps every thread of the pool
+  busy the watch comes late, and V8 ends the process where it runs out of memory.
 
 > [!IMPORTANT]
 > The engines stay loaded for the next renderings. In a container, `MaximumConcurrentRenderings` times `MaximumHeapSize`
