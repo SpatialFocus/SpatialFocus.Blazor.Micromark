@@ -15,8 +15,9 @@ namespace SpatialFocus.Blazor.Micromark.Server.V8;
 ///     <see cref="V8MarkdownRendererOptions.MaximumConcurrentRenderings" />, so the HTML is there when the call returns.
 ///     Nothing is cached. micromark takes quadratic time for some texts and memory in proportion to the text, so a
 ///     rendering ends with a <see cref="TimeoutException" /> beyond the timeout and with an
-///     <see cref="InsufficientMemoryException" /> beyond the heap size. V8 ends the process where it runs out of memory,
-///     which the heap size keeps a rendering from.
+///     <see cref="InsufficientMemoryException" /> beyond the heap size. V8 ends the process where it runs out of memory.
+///     The heap size is watched from the thread pool and stops a rendering before that, as long as the watch comes in
+///     time.
 /// </remarks>
 public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 {
