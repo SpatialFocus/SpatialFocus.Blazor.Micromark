@@ -1,13 +1,20 @@
-# SpatialFocus.Blazor.Micromark
+# SpatialFocus.Blazor.Micromark: Markdown Renderer for Blazor
 
-A Blazor component that renders markdown in the browser with [micromark](https://github.com/micromark/micromark).
+Slim, secure-by-default markdown for Blazor, with the same HTML in every render mode. The component renders
+[CommonMark](https://commonmark.org) and GitHub Flavored Markdown (tables, strikethrough, task lists, autolinks and
+footnotes) with [micromark](https://github.com/micromark/micromark).
 
 [![CI](https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark/actions/workflows/ci.yml/badge.svg)](https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/SpatialFocus.Blazor.Micromark.svg)](https://www.nuget.org/packages/SpatialFocus.Blazor.Micromark)
 
-It renders [CommonMark](https://commonmark.org) and GitHub Flavored Markdown (tables, strikethrough, task lists,
-autolinks and footnotes), and escapes HTML in the markdown by default. micromark comes inside the package as one
-JavaScript file of about 20 KB compressed.
+- **Slim**: a WebAssembly app downloads about 26 KB more with the package, compressed, 18 KB of it micromark as one
+  JavaScript file. The component is trimmable and AOT-compatible.
+- **Secure by default**: HTML in the markdown is escaped, and URLs such as `javascript:` are dropped. Markdown that
+  users write needs no sanitizer behind it.
+- **The same HTML in every render mode**: the browser renders on WebAssembly, Interactive Server and Interactive
+  Auto, a [server package](#rendering-on-the-server) runs the same micromark during static server rendering and
+  prerendering. The prerendered HTML stays when the component becomes interactive, up to 6 KB of compressed HTML per
+  page.
 
 ## Installation
 
@@ -15,7 +22,8 @@ JavaScript file of about 20 KB compressed.
 dotnet add package SpatialFocus.Blazor.Micromark
 ```
 
-The package targets .NET 10 and .NET 11.
+The package targets .NET 10, from Microsoft.AspNetCore.Components.Web 10.0.16 on, and .NET 11. Its symbols and sources
+are on nuget.org's symbol server: switched on in the debugger, it steps into the package.
 
 ## Usage
 

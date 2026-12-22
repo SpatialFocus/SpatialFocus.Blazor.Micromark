@@ -8,8 +8,8 @@
 
 	<PropertyGroup>
 		<IsPackable>true</IsPackable>
-		<Description>Renders markdown on the server with micromark in Jint, for static server rendering and prerendering with SpatialFocus.Blazor.Micromark.</Description>
-		<PackageTags>blazor;markdown;micromark;gfm;prerendering</PackageTags>
+		<Description>Server-side markdown rendering for Blazor with SpatialFocus.Blazor.Micromark: the same micromark in Jint, managed code on every platform .NET runs on, puts the browser's HTML into static server rendering (static SSR) and prerendered pages.</Description>
+		<PackageTags>blazor;markdown;markdown-renderer;blazor-markdown;micromark;commonmark;gfm;ssr;server-side-rendering;prerendering;jint</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

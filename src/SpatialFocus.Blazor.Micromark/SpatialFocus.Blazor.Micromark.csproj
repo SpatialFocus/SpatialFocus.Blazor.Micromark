@@ -12,8 +12,8 @@
 
 	<PropertyGroup>
 		<IsPackable>true</IsPackable>
-		<Description>A Blazor component that renders markdown in the browser with micromark.</Description>
-		<PackageTags>blazor;markdown;micromark;gfm</PackageTags>
+		<Description>Slim, secure-by-default markdown renderer for Blazor: CommonMark and GitHub Flavored Markdown with micromark, the same HTML in every render mode. HTML in the markdown is escaped and javascript: URLs are dropped by default, and a WebAssembly app downloads about 26 KB more with the package, compressed.</Description>
+		<PackageTags>blazor;markdown;markdown-renderer;blazor-markdown;micromark;commonmark;gfm;github-flavored-markdown;blazor-webassembly;blazor-server;razor-components</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
