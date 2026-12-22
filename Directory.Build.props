@@ -19,6 +19,7 @@
 	<PropertyGroup>
 		<IsPackable>false</IsPackable>
 		<Authors>Spatial Focus</Authors>
+		<PackageIcon>nuget-icon.png</PackageIcon>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<!-- A WebAssembly app downloads the assemblies, and a PDB inside the package reaches an app's output only when the app
 		     asks for it, so the PDB and its sources go to nuget.org's symbol server -->
@@ -30,6 +31,10 @@
 		<!-- A pack by the tests or by hand carries a version below the baseline, which package validation rejects -->
 		<NoWarn>$(NoWarn);CP0003</NoWarn>
 	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)docs\nuget-icon.png" Pack="true" PackagePath="\" Visible="false" />
+	</ItemGroup>
 
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
