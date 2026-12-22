@@ -154,7 +154,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: nupkgs
-          path: nupkgs/*.nupkg
+          path: |
+            nupkgs/*.nupkg
+            nupkgs/*.snupkg
           if-no-files-found: error
 
   publish:
@@ -187,6 +189,12 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "nupkgs/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      # --skip-duplicate also skips the symbols of a nupkg already on nuget.org, so a rerun sends them here
+      - name: Push the symbol packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "nupkgs/*.snupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   # Only once the packages are pushed, so the release page announces no version nuget.org lacks. It holds the attested
   # nupkgs, since nuget.org adds its signature to the ones it serves

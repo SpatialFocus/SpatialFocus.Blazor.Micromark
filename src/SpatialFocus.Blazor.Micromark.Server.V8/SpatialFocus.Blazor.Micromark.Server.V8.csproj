@@ -14,8 +14,6 @@
 		<PackageProjectUrl>https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark</PackageProjectUrl>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<EnablePackageValidation>true</EnablePackageValidation>
-		<DebugType>embedded</DebugType>
-		<EmbedAllSources>true</EmbedAllSources>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -20,6 +20,11 @@
 		<IsPackable>false</IsPackable>
 		<Authors>Spatial Focus</Authors>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<!-- A WebAssembly app downloads the assemblies, and a PDB inside the package reaches an app's output only when the app
+		     asks for it, so the PDB and its sources go to nuget.org's symbol server -->
+		<EmbedAllSources>true</EmbedAllSources>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<!-- The release the libraries' packages stay compatible with -->
 		<PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
 		<!-- A pack by the tests or by hand carries a version below the baseline, which package validation rejects -->

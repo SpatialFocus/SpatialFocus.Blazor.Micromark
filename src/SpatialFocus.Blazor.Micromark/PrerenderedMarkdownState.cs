@@ -37,7 +37,8 @@ internal sealed class PrerenderedMarkdownState(IServiceProvider services) : IDis
 	// Called in the prerender pass. Beyond the budget the HTML stays behind, and the interactive pass renders it again
 	public void Keep(string key, string html)
 	{
-		if (this.state is null || this.entries.ContainsKey(key))
+		// Lets the trimmer drop the compression in WebAssembly
+		if (OperatingSystem.IsBrowser() || this.state is null || this.entries.ContainsKey(key))
 		{
 			return;
 		}
@@ -63,6 +64,13 @@ internal sealed class PrerenderedMarkdownState(IServiceProvider services) : IDis
 		Justification = "The value is a byte array. The entries go to the server alone, which reads them back untrimmed.")]
 	public bool TryGet(string key, [NotNullWhen(true)] out string? html)
 	{
+		if (OperatingSystem.IsBrowser())
+		{
+			html = null;
+
+			return false;
+		}
+
 		if (!this.entries.TryGetValue(key, out byte[]? compressed))
 		{
 			if (this.state is null || !this.state.TryTakeFromJson(key, out compressed) || compressed is null)

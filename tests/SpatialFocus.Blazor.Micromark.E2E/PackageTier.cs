@@ -111,6 +111,7 @@ internal static class PackageTier
 		// A version of its own per run, so no restore answers from an earlier run's package
 		string version = FormattableString.Invariant($"0.0.0-local.{DateTimeOffset.UtcNow:yyyyMMddHHmmss}");
 
+		// Without symbol packages, which no test reads and the cleanup above would leave in the feed
 		foreach (string library in (string[])[Repository.Library, Repository.JintLibrary, Repository.V8Library,])
 		{
 			await DotNet.RunAsync(
@@ -124,7 +125,8 @@ internal static class PackageTier
 				Path.Combine(Work, "library"),
 				"--output",
 				Feed,
-				$"-p:Version={version}");
+				$"-p:Version={version}",
+				"-p:IncludeSymbols=false");
 		}
 
 		return version;
