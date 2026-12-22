@@ -17,7 +17,9 @@ footnotes) with [micromark](https://github.com/micromark/micromark).
   page.
 
 Try it in the browser: [the live demo](https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/) renders markdown
-as you type, with the options to switch.
+as you type and shows the HTML it produces. How it compares with Markdig, in download size and in what reaches the page,
+is in the article
+[Markdown Rendering in Blazor: A Lightweight Alternative to Markdig](https://www.spatial-focus.net/blog/markdown-rendering-in-blazor).
 
 ## Installation
 
