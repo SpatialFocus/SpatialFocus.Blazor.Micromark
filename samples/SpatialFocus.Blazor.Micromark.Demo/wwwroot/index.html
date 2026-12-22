@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>SpatialFocus.Blazor.Micromark: Markdown Renderer for Blazor</title>
+	<meta name="description" content="Slim, secure-by-default markdown renderer for Blazor: CommonMark and GitHub Flavored Markdown with micromark, the same HTML in every render mode. Try it live." />
+	<base href="/" />
+	<link rel="canonical" href="https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/" />
+	<link rel="icon" type="image/png" href="favicon.png" />
+	<meta name="theme-color" content="#0070a0" media="(prefers-color-scheme: light)" />
+	<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Spatial Focus" />
+	<meta property="og:title" content="SpatialFocus.Blazor.Micromark: Markdown Renderer for Blazor" />
+	<meta property="og:description" content="Slim, secure-by-default markdown for Blazor, with the same HTML in every render mode. Try it live." />
+	<meta property="og:url" content="https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/" />
+	<meta property="og:image" content="https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/social.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="SpatialFocus.Blazor.Micromark: slim, secure-by-default markdown for Blazor" />
+	<meta name="twitter:card" content="summary_large_image" />
+
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "SoftwareSourceCode",
+			"name": "SpatialFocus.Blazor.Micromark",
+			"description": "Slim, secure-by-default markdown renderer for Blazor: CommonMark and GitHub Flavored Markdown with micromark, the same HTML in every render mode.",
+			"url": "https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/",
+			"codeRepository": "https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark",
+			"sameAs": ["https://www.nuget.org/packages/SpatialFocus.Blazor.Micromark"],
+			"programmingLanguage": "C#",
+			"runtimePlatform": ".NET",
+			"license": "https://opensource.org/licenses/MIT",
+			"keywords": ["Blazor", "Markdown", "micromark", "CommonMark", "GitHub Flavored Markdown", "WebAssembly", "Static SSR"],
+			"author": { "@type": "Organization", "name": "Spatial Focus", "url": "https://spatial-focus.net/" }
+		}
+	</script>
+
+	<link rel="stylesheet" href="lib/github-markdown-css/github-markdown.css" />
+	<link rel="stylesheet" href="app.css" />
+</head>
+
+<body>
+	<header>
+		<a href="https://spatial-focus.net/" aria-label="Spatial Focus">
+			<svg class="logo" viewBox="0 0 428.85 94.76" aria-hidden="true" focusable="false">
+				<use href="logo.svg#logo" />
+			</svg>
+		</a>
+		<h1>SpatialFocus.Blazor.Micromark</h1>
+		<p class="tagline">Slim, secure-by-default markdown for Blazor, with the same HTML in every render mode.</p>
+		<p class="links">
+			<a href="https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark">GitHub</a>
+			<a href="https://www.nuget.org/packages/SpatialFocus.Blazor.Micromark">NuGet</a>
+		</p>
+	</header>
+
+	<main>
+		<section class="features">
+			<article>
+				<h2>Slim</h2>
+				<p>
+					A WebAssembly app downloads about 26 KB more with the package, compressed, 18 KB of it micromark as one
+					JavaScript file. The component is trimmable and AOT-compatible.
+				</p>
+			</article>
+			<article>
+				<h2>Secure by default</h2>
+				<p>
+					HTML in the markdown is escaped, and URLs such as <code>javascript:</code> are dropped. Markdown that users
+					write needs no sanitizer behind it.
+				</p>
+			</article>
+			<article>
+				<h2>The same HTML everywhere</h2>
+				<p>
+					The browser renders on WebAssembly, Interactive Server and Interactive Auto, a server package runs the same
+					micromark during static server rendering and prerendering.
+				</p>
+			</article>
+		</section>
+
+		<h2>Try it</h2>
+		<p>The guide below is markdown, rendered in your browser by the component as you type.</p>
+
+		<!-- The one part Blazor renders, everything else stands without JavaScript -->
+		<div id="playground">
+			<p>Loading the editor…</p>
+		</div>
+	</main>
+
+	<footer>
+		<p>
+			Made with <span class="heart" role="img" aria-label="love">&#x2764;&#xFE0F;</span> by
+			<a href="https://spatial-focus.net/">Spatial Focus</a>, rendered by
+			<a href="https://github.com/micromark/micromark">micromark</a>. MIT licensed.
+		</p>
+	</footer>
+
+	<script src="_framework/blazor.webassembly.js"></script>
+</body>
+
+</html>

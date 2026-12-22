@@ -16,6 +16,9 @@ footnotes) with [micromark](https://github.com/micromark/micromark).
   prerendering. The prerendered HTML stays when the component becomes interactive, up to 6 KB of compressed HTML per
   page.
 
+Try it in the browser: [the live demo](https://spatialfocus.github.io/SpatialFocus.Blazor.Micromark/) renders markdown
+as you type, with the options to switch.
+
 ## Installation
 
 ```console

@@ -1,0 +1,64 @@
+# Publishes the demo, the standalone WebAssembly app of samples/SpatialFocus.Blazor.Micromark.Demo on the released package,
+# to GitHub Pages. It follows a change of the demo and of Directory.Packages.props, where the package's release moves.
+name: Demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - samples/SpatialFocus.Blazor.Micromark.Demo/**
+      - Directory.Packages.props
+      - .github/workflows/demo.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time, and the one under way finishes
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet publish samples/SpatialFocus.Blazor.Micromark.Demo --configuration Release --output demo
+
+      # GitHub Pages serves the site below the repository's name, and Jekyll would leave out _framework
+      - name: Prepare the site for GitHub Pages
+        env:
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          sed -i "s|<base href=\"/\" />|<base href=\"/$REPOSITORY/\" />|" demo/wwwroot/index.html
+          grep -q "<base href=\"/$REPOSITORY/\" />" demo/wwwroot/index.html
+          touch demo/wwwroot/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: demo/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

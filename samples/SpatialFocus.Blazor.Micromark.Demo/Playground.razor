@@ -1,0 +1,83 @@
+<div class="editor">
+	<div class="pane">
+		<div class="pane-header">
+			<label for="markdown">Markdown</label>
+		</div>
+		<textarea id="markdown" spellcheck="false" @bind="markdown" @bind:event="oninput"></textarea>
+	</div>
+	<div class="pane">
+		<div class="pane-header">
+			<span>@(showHtml ? "HTML" : "Preview")</span>
+			<button type="button" aria-pressed="@(showHtml ? "true" : "false")" @onclick="() => showHtml = !showHtml">HTML</button>
+		</div>
+		@if (showHtml)
+		{
+			<pre><code>@html</code></pre>
+		}
+		else
+		{
+			<Markdown Value="@markdown" class="markdown-body" />
+		}
+	</div>
+</div>
+
+@code {
+	private string html = string.Empty;
+
+	private string markdown =
+		"""
+		## Getting started
+
+		Add the package:
+
+		```console
+		dotnet add package SpatialFocus.Blazor.Micromark
+		```
+
+		Register the renderer in `Program.cs`:
+
+		```csharp
+		builder.Services.AddMicromark();
+		```
+
+		Show markdown with the component:
+
+		```razor
+		<Markdown Value="@text" />
+		```
+
+		## Options
+
+		| Option | Default | Effect |
+		|---|:-:|---|
+		| `Gfm` | on | GitHub Flavored Markdown on top of CommonMark |
+		| `AllowDangerousHtml` | off | HTML in the markdown reaches the page |
+		| `AllowDangerousProtocol` | off | URLs such as `javascript:` stay in links |
+
+		- [x] Tables, task lists, ~~strikethrough~~ and autolinks such as https://spatial-focus.net
+		- [x] Static server rendering and prerendering with a server package, see the [README][readme]
+
+		[readme]: https://github.com/SpatialFocus/SpatialFocus.Blazor.Micromark#readme
+		""";
+
+	private bool showHtml;
+
+	[Inject]
+	private IMarkdownRenderer Renderer { get; set; } = null!;
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (!showHtml)
+		{
+			return;
+		}
+
+		string rendered = await Renderer.RenderAsync(markdown);
+
+		if (rendered != html)
+		{
+			html = rendered;
+			StateHasChanged();
+		}
+	}
+}

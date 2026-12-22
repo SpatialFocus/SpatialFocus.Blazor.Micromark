@@ -4,6 +4,7 @@
 		<File Path=".editorconfig" />
 		<File Path=".gitattributes" />
 		<File Path=".github/workflows/ci.yml" />
+		<File Path=".github/workflows/demo.yml" />
 		<File Path=".gitignore" />
 		<File Path="Directory.Build.props" />
 		<File Path="Directory.Build.targets" />
@@ -19,6 +20,7 @@
 		<File Path="ViteServerBundle.targets" />
 	</Folder>
 	<Folder Name="/samples/">
+		<Project Path="samples/SpatialFocus.Blazor.Micromark.Demo/SpatialFocus.Blazor.Micromark.Demo.csproj" />
 		<Project Path="samples/SpatialFocus.Blazor.Micromark.Sample/SpatialFocus.Blazor.Micromark.Sample.csproj" />
 		<Project Path="samples/SpatialFocus.Blazor.Micromark.Sample.WebApp/SpatialFocus.Blazor.Micromark.Sample.WebApp.csproj" />
 		<Project Path="samples/SpatialFocus.Blazor.Micromark.Sample.WebApp.Client/SpatialFocus.Blazor.Micromark.Sample.WebApp.Client.csproj" />

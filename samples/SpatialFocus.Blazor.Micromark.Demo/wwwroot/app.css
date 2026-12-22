@@ -1,0 +1,143 @@
+@font-face {
+	font-family: "Source Sans 3";
+	src: url("lib/source-sans/SourceSans3VF-Upright.ttf.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 200 900;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: light dark;
+	--brand: light-dark(#0070a0, #1e8fbd);
+	--line: light-dark(#d1d9e0, #3d444d);
+	--subtle: light-dark(#f6f8fa, #151b23);
+	--mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+	--app-logo-blue: light-dark(var(--brand), #fff);
+	--app-logo-grey: light-dark(#444, #fff);
+	--app-logo-white: light-dark(#fff, Canvas);
+	font-family: "Source Sans 3", system-ui, sans-serif;
+	line-height: 1.5;
+}
+
+body {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 0 1.5rem 1rem;
+}
+
+a {
+	color: var(--brand);
+}
+
+header {
+	padding-top: 2rem;
+	text-align: center;
+}
+
+.logo {
+	height: 3rem;
+}
+
+.tagline,
+footer {
+	color: GrayText;
+}
+
+/* Razor drops the whitespace between elements, so the links need a gap */
+.links {
+	display: flex;
+	justify-content: center;
+	gap: 1rem;
+}
+
+.features,
+.editor {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: 1rem;
+}
+
+/* Side by side only where both panes stay wide enough to read, on a screen of about 60rem and more */
+.editor {
+	grid-template-columns: repeat(auto-fit, minmax(29rem, 1fr));
+}
+
+.features article {
+	border-top: 3px solid var(--brand);
+}
+
+.pane {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.pane-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border-bottom: 1px solid var(--line);
+	background: var(--subtle);
+	font-weight: 600;
+}
+
+.pane-header button {
+	padding: 0.1rem 0.6rem;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.85rem;
+	cursor: pointer;
+}
+
+.pane-header button[aria-pressed="true"] {
+	border-color: var(--brand);
+	background: var(--brand);
+	color: Canvas;
+}
+
+.pane > textarea,
+.pane > pre,
+.pane > .markdown-body {
+	flex: 1;
+	min-height: 30rem;
+	margin: 0;
+	padding: 1rem 1.25rem;
+	border: 0;
+}
+
+.pane > textarea,
+.pane > pre {
+	background: transparent;
+	color: inherit;
+	font: 85%/1.45 var(--mono);
+	resize: vertical;
+}
+
+.pane > pre {
+	white-space: pre-wrap;
+}
+
+/* micromark marks no task list items, so github-markdown-css keeps their bullets */
+.markdown-body li:has(> input[type="checkbox"]) {
+	list-style: none;
+}
+
+footer {
+	margin-top: 3rem;
+	border-top: 1px solid var(--line);
+	text-align: center;
+}
+
+/* An emoji ignores color: the glyph turns transparent and its shadow paints the emoji's shape in the brand */
+.heart {
+	color: transparent;
+	text-shadow: 0 0 0 var(--brand);
+}
