@@ -50,7 +50,7 @@
 			"schedule": ["at any time"]
 		},
 		{
-			"description": "ClearScript and its V8 natives are dependencies of their server package and reach its consumers: the three packages, which share a version, in one PR, as fix(deps)",
+			"description": "ClearScript and its V8 natives are dependencies of their server package and reach its consumers: the packages, which share a version, in one PR, as fix(deps)",
 			"matchManagers": ["nuget"],
 			"matchPackageNames": ["/^Microsoft\\.ClearScript\\./"],
 			"groupName": "ClearScript",

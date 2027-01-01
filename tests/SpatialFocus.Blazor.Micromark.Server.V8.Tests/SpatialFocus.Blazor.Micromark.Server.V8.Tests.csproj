@@ -14,6 +14,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- V8 for CI's platforms beyond the two the package brings -->
+		<PackageReference Include="Microsoft.ClearScript.V8.Native.linux-arm64" />
+		<PackageReference Include="Microsoft.ClearScript.V8.Native.osx-arm64" />
+		<PackageReference Include="Microsoft.ClearScript.V8.Native.win-arm64" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\..\src\SpatialFocus.Blazor.Micromark.Server.V8\SpatialFocus.Blazor.Micromark.Server.V8.csproj" />
 		<!-- The process RenderingProcess starts, which lands beside the tests -->
 		<ProjectReference Include="..\SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering\SpatialFocus.Blazor.Micromark.Server.V8.Tests.Rendering.csproj" />
