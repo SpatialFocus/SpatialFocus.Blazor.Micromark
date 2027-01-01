@@ -146,9 +146,9 @@ V8 compiles micromark to machine code, and a long text renders in a fraction of 
 conditions:
 
 - **Platforms**: the package brings V8 for Windows x64 and Linux x64. An app on another platform references
-  ClearScript's package for it, such as `Microsoft.ClearScript.V8.Native.linux-arm64` or
-  `Microsoft.ClearScript.V8.Native.osx-arm64`, in the version of `Microsoft.ClearScript.V8`. On Linux V8 needs glibc:
-  ClearScript has no package for Alpine.
+  ClearScript's package for it, such as `Microsoft.ClearScript.V8.Native.win-arm64`,
+  `Microsoft.ClearScript.V8.Native.linux-arm64` or `Microsoft.ClearScript.V8.Native.osx-arm64`, in the version of
+  `Microsoft.ClearScript.V8`. On Linux V8 needs glibc: ClearScript has no package for Alpine.
 - **Size**: V8 is a native library of tens of megabytes per platform. A publish for one runtime identifier holds that
   platform's alone.
 - **Trimming and Native AOT**: ClearScript works with neither.
