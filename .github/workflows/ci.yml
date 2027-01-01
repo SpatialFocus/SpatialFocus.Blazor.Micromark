@@ -1,6 +1,7 @@
 # Verifies every push to a branch and every pull request from a fork: Gitleaks over the Git history, the build, the unit
-# tests, the tests against the samples' build and the tests against the packed libraries, restored once by the .NET 10
-# SDK and once by the .NET 11 SDK, and once with the sample compiled ahead of time.
+# tests, on Linux x64 and four more platforms, the tests against the samples' build and the tests against the packed
+# libraries, restored once by the .NET 10 SDK and once by the .NET 11 SDK, and once with the sample compiled ahead of
+# time.
 name: CI
 
 on:
@@ -64,6 +65,45 @@ jobs:
       - run: pwsh tests/SpatialFocus.Blazor.Micromark.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 
       - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.E2E --no-build --filter-trait "Tier=Build" --output Detailed
+
+  # The unit tests on the platforms beside the build job's Linux x64. The V8 tests reference ClearScript's native
+  # packages for the ARM64 ones, which the library leaves to its consumers
+  platform:
+    name: platform (${{ matrix.platform }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows x64
+            runner: windows-latest
+          - platform: Windows ARM64
+            runner: windows-11-arm
+          # The ARM runners have no latest label. This is the version ubuntu-latest runs
+          - platform: Linux ARM64
+            runner: ubuntu-26.04-arm
+          - platform: macOS ARM64
+            runner: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: src/SpatialFocus.Blazor.Micromark/package-lock.json
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Tests --output Detailed
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.Jint.Tests --output Detailed
+
+      - run: dotnet test --project tests/SpatialFocus.Blazor.Micromark.Server.V8.Tests --output Detailed
 
   # The tests against the nupkgs. The SDK of global.json packs the libraries, publishes the Web App sample and runs the
   # tests, the matrix's SDK publishes the standalone sample for its own framework, see PackageTier. One run compiles the
