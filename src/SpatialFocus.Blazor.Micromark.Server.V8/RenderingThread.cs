@@ -10,6 +10,8 @@ internal sealed class RenderingThread : IDisposable
 
 	private readonly V8MarkdownRenderer renderer;
 
+	private readonly Thread thread;
+
 	private MicromarkEngine? micromark;
 
 	private Rendering? rendering;
@@ -20,7 +22,9 @@ internal sealed class RenderingThread : IDisposable
 		this.maximumHeapSize = maximumHeapSize;
 
 		// Without the execution context of the caller that happens to start it
-		new Thread(Run) { IsBackground = true, Name = nameof(V8MarkdownRenderer), }.UnsafeStart();
+		this.thread = new Thread(Run) { IsBackground = true, Name = nameof(V8MarkdownRenderer), };
+
+		this.thread.UnsafeStart();
 	}
 
 	// Called by the thread itself as it ends
@@ -32,6 +36,9 @@ internal sealed class RenderingThread : IDisposable
 	}
 
 	public void End() => this.handedOver.Release();
+
+	// Returns once the thread has disposed its engine
+	public void Join() => this.thread.Join();
 
 	public void Render(Rendering next)
 	{

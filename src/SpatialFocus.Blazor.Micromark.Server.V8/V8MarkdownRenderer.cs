@@ -80,6 +80,13 @@ public sealed class V8MarkdownRenderer : IMarkdownRenderer, IDisposable
 		}
 
 		this.stopper.End();
+
+		// The process may end after this call. ClearScript's V8 platform goes with it, and an engine still being disposed then
+		// crashes the process
+		foreach (RenderingThread thread in waiting)
+		{
+			thread.Join();
+		}
 	}
 
 	/// <inheritdoc />
